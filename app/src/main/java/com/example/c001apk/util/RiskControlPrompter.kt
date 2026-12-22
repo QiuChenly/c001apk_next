@@ -129,8 +129,9 @@ object RiskControlPrompter {
  */
 object RiskControlInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
+        // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 code()
         val response = chain.proceed(chain.request())
-        if (response.code == 403) {
+        if (response.code() == 403) {
             val body = runCatching { response.peekBody(4096).string() }.getOrNull()
             if (body != null && (body.contains("-415") || body.contains("err_request_captcha_v2"))) {
                 RiskControlPrompter.onRiskControl(body)

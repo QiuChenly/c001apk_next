@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：rikkax appcompat 1.6.1 只带 color-v23/ 版本，4.4 解析不到；
+     静态色降级版（M3 浅色 colorControlActivated=#6750A4） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="#616750A4"/>
+    <item android:color="#6750A4"/>
+</selector>

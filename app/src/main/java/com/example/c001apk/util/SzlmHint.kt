@@ -135,12 +135,13 @@ object SzlmHint {
             val response = chain.proceed(chain.request())
             try {
                 // 状态码优先：567 是整页 HTML 风控 ✗ 不用看 body ✓
-                if (response.code == BLOCKED_STATUS) {
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 code()/body()
+                if (response.code() == BLOCKED_STATUS) {
                     AppLog.w(LogModule.USER, "SzlmHint", "HTTP 567（风控页）⇒ 提示重新取号")
                     maybeShow(AppContextHolder.context, null, BLOCKED_STATUS)
                     return response
                 }
-                val len = response.body?.contentLength() ?: -1L
+                val len = response.body()?.contentLength() ?: -1L
                 // 错误体一定很小 ✓ 大响应直接跳过 ✗（不白拷 200KB 的列表 ✗）
                 if (len in 0..MAX_PEEK) {
                     val text = response.peekBody(MAX_PEEK).string()

@@ -101,12 +101,16 @@ android {
     // compileSdk 35：material 1.14 传递依赖 androidx.core 1.16，其 AAR metadata 要求编译目标 >= 35
     // targetSdk 仍留在 34，避免 Android 15 强制 edge-to-edge 改变既有窗口行为（实验分支先只对齐编译目标）
     compileSdk = 35
-
+    // 本机 SDK 已装 build-tools 35.0.0；默认的 34.0.0 未安装，避免 AGP 尝试网络下载
+    buildToolsVersion = "35.0.0"
     defaultConfig {
         // 包名同样保持不变：改 applicationId 等于换一个 App，老用户无法覆盖安装
         applicationId = "com.example.c001apk"
-        minSdk = 24
+        // API19 移植：minSdk 24 -> 19（Android 4.4.4）
+        minSdk = 19
         targetSdk = 34
+        // API19 移植：< 21 需 multidex（方法数超过 64K，MyApplication 继承 MultiDexApplication）
+        multiDexEnabled = true
         versionCode = verCode
         // 完整 versionName = 前缀-版本号-渠道，渠道后缀由 buildTypes.versionNameSuffix 追加
         versionName = "$apkPrefix-$verTag"
@@ -161,6 +165,9 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // API19 移植：开启核心库脱糖，让依赖库引用的 java.util.function.Supplier / java.util.stream 等
+        // Java 8 API（如 jsoup 1.17.2 的 StringUtil.<clinit> 调用 ThreadLocal.withInitial）在 4.4 上可用
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions {
         jvmTarget = "17"
@@ -182,6 +189,11 @@ android {
         dataBinding = true
         buildConfig = true
     }
+    // API19 移植：<vector> 由 AppCompat 兼容层加载；配合 MyApplication 里的
+    // AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)，4.4 上 Activity 的
+    // Resources 会被包装成 VectorEnabledTintResources，android:src/菜单/selector 里的矢量
+    // 都会走 VectorDrawableCompat（AGP 的 PNG 回退不支持 ?attr 主题色，不可用）
+    defaultConfig.vectorDrawables.useSupportLibrary = true
     ksp {
         arg("room.schemaLocation", "$projectDir/schemas")
     }
@@ -196,6 +208,13 @@ android {
 
 configurations.configureEach {
     exclude("androidx.appcompat", "appcompat")
+    // API19 移植：okhttp 3.14.9 在 API<21 的 AndroidPlatform.buildIfSupported 直接抛
+    // IllegalStateException("Expected Android API level 21+")，只有 3.12.13 兼容 API19；
+    // retrofit/glide-okhttp3-integration 等传递依赖仍会拉 3.14.9/3.10/3.11，这里统一强制到 3.12.13
+    resolutionStrategy.force(
+        "com.squareup.okhttp3:okhttp:3.12.13",
+        "com.squareup.okhttp3:logging-interceptor:3.12.13"
+    )
 }
 
 dependencies {
@@ -228,12 +247,11 @@ dependencies {
     implementation(libs.glide)
     ksp(libs.glide.ksp)
     implementation(libs.glide.okhttp3.integration)
-    implementation(libs.glide.transformations)
+    // API19 移植：glide-transformations 4.3.0 minSdk=21，已移除，使用本应用的 ColorFilterTransformation 实现
     implementation(project(":mojito"))
     implementation(project(":SketchImageViewLoader"))
     implementation(project(":GlideImageLoader"))
-    implementation(libs.appcenter.analytics)
-    implementation(libs.appcenter.crashes)
+    // API19 移植：appcenter 5.0.4 minSdk=21 且代码未使用，已移除
     implementation(libs.jbcrypt)
     implementation(libs.jsoup)
     implementation(libs.markwon.core)
@@ -249,5 +267,9 @@ dependencies {
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
     implementation(libs.oss.android.sdk)
     implementation(libs.utilcode)
+    // API19 移植：minSdk 19 需 multidex 支持（API21+ 原生支持）
+    implementation("androidx.multidex:multidex:2.0.1")
+    // API19 移植：核心库脱糖依赖（缓存版本 2.1.5），提供 API19 缺失的 Java 8+ 标准库
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
 }

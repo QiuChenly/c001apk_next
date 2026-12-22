@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.content.res.Configuration
 import android.util.AttributeSet
 import android.view.View
@@ -58,7 +59,8 @@ class ProductRatingBar @JvmOverloads constructor(
         paint.color = color
         paint.alpha = alpha
         val radius = 2 * resources.displayMetrics.density
-        canvas.drawRoundRect(start, start, start + side, start + side, radius, radius, paint)
+        // API19 移植：Canvas.drawRoundRect(float×7, Paint) 重载需 API21，4.4 上改用 RectF 重载
+        canvas.drawRoundRect(RectF(start, start, start + side, start + side), radius, radius, paint)
         val starSize = (size * 0.44f).roundToInt()
         val starStart = (size - starSize) / 2
         star.setBounds(starStart, starStart, starStart + starSize, starStart + starSize)

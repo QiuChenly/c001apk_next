@@ -1,7 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：原 drawable/ 版 android:tint 引用 ?attr/colorPrimary（4.4 的 VectorDrawable 不可用，走 AppCompat 兼容层），已移到 drawable-v21/；这里是静态色降级版 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:tint="?attr/colorPrimary"
+    android:tint="#FF6750A4"
     android:viewportWidth="24.0"
     android:viewportHeight="24.0">
     <path

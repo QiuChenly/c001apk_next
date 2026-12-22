@@ -3,7 +3,7 @@
     关于页里「标题 + 副标题（地址之类）+ 右箭头」的条目。
     仓库地址、开源许可证列表都用它；不带图标，所以标题从头对齐。
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="?attr/selectableItemBackground"
@@ -48,6 +48,6 @@
         android:layout_height="24dp"
         android:layout_marginStart="8dp"
         android:contentDescription="@null"
-        android:src="@drawable/ic_more" />
+        app:srcCompat="@drawable/ic_more" />
 
 </LinearLayout>

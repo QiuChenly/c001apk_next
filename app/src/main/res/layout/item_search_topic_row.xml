@@ -45,7 +45,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_search_fire"
+                app:srcCompat="@drawable/ic_search_fire"
                 app:tint="?attr/colorError" />
             <TextView
                 android:id="@+id/description"
@@ -64,7 +64,7 @@
         android:layout_width="24dp"
         android:layout_height="24dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_chevron_right_grey600_18dp"
+        app:srcCompat="@drawable/ic_chevron_right_grey600_18dp"
         app:tint="?attr/colorOnSurfaceVariant" />
     <LinearLayout
         android:id="@+id/scoreContainer"

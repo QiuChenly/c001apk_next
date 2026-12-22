@@ -84,7 +84,7 @@
                         android:background="@drawable/bg_verify_badge"
                         android:contentDescription="@null"
                         android:padding="2dp"
-                        android:src="@drawable/ic_verify_check"
+                        app:srcCompat="@drawable/ic_verify_check"
                         android:visibility="gone"
                         app:layout_constraintBottom_toBottomOf="@id/avatar"
                         app:layout_constraintEnd_toEndOf="@id/avatar" />
@@ -167,6 +167,8 @@
                         trackCornerRadius 保留，只管整条两端的外圆角。
                         注意：间隙为 0 时若把 indeterminateAnimationType 改成 contiguous，validateSpec
                         会抛异常；继承链里是 disjoint，别去动它。
+                        API19 移植：material 1.10.0 无 indicatorTrackGapSize / trackInnerCornerRadius /
+                        trackStopIndicatorSize 属性（其 M3 样式本身无间隙、无停止点），已移除。
                     -->
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/progress"
@@ -176,13 +178,10 @@
                         android:layout_marginTop="6dp"
                         android:layout_marginEnd="8dp"
                         android:visibility="@{isLogin ? View.VISIBLE : View.INVISIBLE}"
-                        app:indicatorTrackGapSize="0dp"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintStart_toEndOf="@id/avatar"
                         app:layout_constraintTop_toBottomOf="@id/level"
                         app:trackCornerRadius="20dp"
-                        app:trackInnerCornerRadius="0dp"
-                        app:trackStopIndicatorSize="0dp"
                         app:trackThickness="5dp"
                         tools:max="1000"
                         tools:progress="500" />

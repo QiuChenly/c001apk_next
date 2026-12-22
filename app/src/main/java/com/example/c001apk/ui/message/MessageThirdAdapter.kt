@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.c001apk.R
 import com.example.c001apk.databinding.ItemMessageMessBinding
@@ -113,7 +114,10 @@ class MessageThirdAdapter : RecyclerView.Adapter<MessageThirdAdapter.ThirdViewHo
             ItemMessageMessBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         binding.title.text = messTitle[position]
         binding.logoCover.setBackgroundColor(Color.parseColor(logoColorList[position]))
-        binding.logo.setBackgroundDrawable(parent.context.getDrawable(logoList[position]))
+        // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+        binding.logo.setBackgroundDrawable(
+            ContextCompat.getDrawable(parent.context, logoList[position])
+        )
         return ThirdViewHolder(binding)
     }
 

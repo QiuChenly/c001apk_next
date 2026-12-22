@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- API19 移植：根标签用 animated-selector（appcompat 有兼容委托，子项经 AppCompatResources 加载支持 <vector>），
+     详见 ic_home_selector.xml 注释 -->
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_message_baseline" android:state_checked="true" />
     <item android:drawable="@drawable/ic_message_outline" />
-</selector>
+</animated-selector>

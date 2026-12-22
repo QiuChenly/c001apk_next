@@ -26,7 +26,9 @@ object UiUtils {
                         window.decorView.systemUiVisibility
                                 or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR)
             }
-            if ((window.decorView.rootWindowInsets?.systemWindowInsetBottom
+            // API19 移植：View.getRootWindowInsets（API23）与 WindowInsets.getSystemWindowInsetBottom（API20）在 4.4 不存在，改为版本保护
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                (window.decorView.rootWindowInsets?.systemWindowInsetBottom
                     ?: 0) >= Resources.getSystem().displayMetrics.density * 40
             ) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -44,8 +46,11 @@ object UiUtils {
             clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
             clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
             addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-            statusBarColor = Color.TRANSPARENT
-            navigationBarColor = Color.TRANSPARENT
+            // API19 移植：Window.setStatusBarColor / setNavigationBarColor 需 API21，4.4 上直接跳过
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                statusBarColor = Color.TRANSPARENT
+                navigationBarColor = Color.TRANSPARENT
+            }
         }
     }
 

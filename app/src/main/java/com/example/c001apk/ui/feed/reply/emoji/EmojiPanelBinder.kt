@@ -5,6 +5,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.viewpager2.widget.ViewPager2
 import com.example.c001apk.BuildConfig
 import com.example.c001apk.R
@@ -71,7 +72,8 @@ internal class EmojiPanelBinder(
                     .apply { weight = 1f }
                 gravity = Gravity.CENTER
                 text = title
-                background = activity.getDrawable(R.drawable.selector_bg_trans)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                background = ContextCompat.getDrawable(activity, R.drawable.selector_bg_trans)
                 setOnClickListener { pager.setCurrentItem(index, false) }
                 if (index == 0 && BuildConfig.DEBUG && onClearRecent != null) {
                     setOnLongClickListener {
@@ -100,7 +102,9 @@ internal class EmojiPanelBinder(
             val child = indicator.getChildAt(index)
             if (child is TextView) {
                 val selected = index / 2 == position
-                child.background = activity.getDrawable(
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                child.background = ContextCompat.getDrawable(
+                    activity,
                     if (selected) R.drawable.selector_emoji_indicator_selected
                     else R.drawable.selector_emoji_indicator
                 )

@@ -12,6 +12,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.TextViewCompat
 import com.example.c001apk.R
 import com.example.c001apk.BuildConfig
 import com.example.c001apk.ui.main.MainActivity
@@ -88,7 +89,9 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         stepLabel = TextView(this).apply {
-            setTextAppearance(R.style.TextAppearance_C001apk_Label)
+            // API19 移植：TextView.setTextAppearance(int) 是 API23+，4.4 上会抛 NoSuchMethodError，
+            // 统一用 TextViewCompat 走兼容实现
+            TextViewCompat.setTextAppearance(this, R.style.TextAppearance_C001apk_Label)
             setTextColor(
                 MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary)
             )
@@ -96,7 +99,8 @@ class OnboardingActivity : AppCompatActivity() {
         root.addView(stepLabel)
 
         title = TextView(this).apply {
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium)
+            // API19 移植：TextView.setTextAppearance(int) 是 API23+，改用 TextViewCompat 兼容
+            TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_HeadlineMedium)
             setTextColor(
                 MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
             )
@@ -105,7 +109,8 @@ class OnboardingActivity : AppCompatActivity() {
         root.addView(title)
 
         subtitle = TextView(this).apply {
-            setTextAppearance(R.style.TextAppearance_C001apk_Supporting)
+            // API19 移植：TextView.setTextAppearance(int) 是 API23+，改用 TextViewCompat 兼容
+            TextViewCompat.setTextAppearance(this, R.style.TextAppearance_C001apk_Supporting)
             setTextColor(
                 MaterialColors.getColor(
                     this, com.google.android.material.R.attr.colorOnSurfaceVariant

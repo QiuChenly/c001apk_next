@@ -101,10 +101,21 @@ class WebLoginActivity : BaseActivity<ActivityWebViewBinding>() {
         webView = view
         val cookies = CookieManager.getInstance()
         cookies.setAcceptCookie(true)
-        cookies.setAcceptThirdPartyCookies(view, true)
+        // API19 移植：CookieManager.setAcceptThirdPartyCookies 需 API21，4.4 上跳过
+        if (SDK_INT >= 21) cookies.setAcceptThirdPartyCookies(view, true)
         // Await asynchronous cleanup so a previous WebView session cannot be taken as this login.
-        cookies.removeAllCookies {
-            if (webView !== view || isFinishing || isDestroyed) return@removeAllCookies
+        // API19 移植：CookieManager.removeAllCookies(ValueCallback) 需 API21，4.4 上改用同步 removeAllCookie 并直接回调
+        val clearCookies: ((() -> Unit) -> Unit) = { onDone ->
+            if (SDK_INT >= 21) {
+                cookies.removeAllCookies { onDone() }
+            } else {
+                @Suppress("DEPRECATION")
+                cookies.removeAllCookie()
+                onDone()
+            }
+        }
+        clearCookies {
+            if (webView !== view || isFinishing || isDestroyed) return@clearCookies
             fun loadLogin() {
                 if (webView !== view || isFinishing || isDestroyed) return
                 webReady = true
@@ -114,12 +125,23 @@ class WebLoginActivity : BaseActivity<ActivityWebViewBinding>() {
             }
             val id = identity.szlmId
             if (id.isNotEmpty()) {
-                cookies.setCookie("https://account.coolapk.com", "DID=$id; Domain=.coolapk.com; Path=/; Secure") { set ->
+                // 写入 DID cookie 后的统一回调：成功才继续加载登录页
+                fun onCookieResult(set: Boolean?) {
                     if (set == true) loadLogin()
                     else if (webView === view && !isFinishing) {
                         Toast.makeText(this, R.string.accountLoginExpired, Toast.LENGTH_SHORT).show()
                         finish()
                     }
+                }
+                // API19 移植：CookieManager.setCookie(url, value, ValueCallback) 需 API21；
+                // 4.4 上改同步两参版，写入后直接按成功回调
+                if (SDK_INT >= 21) {
+                    cookies.setCookie("https://account.coolapk.com", "DID=$id; Domain=.coolapk.com; Path=/; Secure") { set ->
+                        onCookieResult(set)
+                    }
+                } else {
+                    cookies.setCookie("https://account.coolapk.com", "DID=$id; Domain=.coolapk.com; Path=/; Secure")
+                    onCookieResult(true)
                 }
             } else loadLogin()
         }
@@ -134,7 +156,8 @@ class WebLoginActivity : BaseActivity<ActivityWebViewBinding>() {
         settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+            // API19 移植：WebSettings.setMixedContentMode 需 API21，4.4 上跳过
+            if (SDK_INT >= 21) mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
             setSupportZoom(true)
             builtInZoomControls = true
             displayZoomControls = false
@@ -173,6 +196,17 @@ class WebLoginActivity : BaseActivity<ActivityWebViewBinding>() {
                 if (!request.isForMainFrame) return false
                 if (request.url.scheme != "https") return true
                 return handleCallback(view, request.url.toString())
+            }
+
+            /**
+             * API19 移植：API24 前 WebView 只回调旧签名 String 版，没有 request.isForMainFrame；
+             * 用 url 是否为 https 判断，非 https 一律拦截（与上面新重载逻辑一致）。
+             */
+            @Suppress("DEPRECATION", "OverridingDeprecatedMember")
+            override fun shouldOverrideUrlLoading(view: WebView, url: String?): Boolean {
+                if (url == null) return false
+                if (!url.startsWith("https")) return true
+                return handleCallback(view, url)
             }
 
             override fun onPageStarted(view: WebView, url: String?, favicon: android.graphics.Bitmap?) {
@@ -282,7 +316,15 @@ class WebLoginActivity : BaseActivity<ActivityWebViewBinding>() {
         releaseWebView()
         if (isFinishing) {
             draftKey?.let(AccountVault::clearDraft)
-            if (draftKey == null || !complete) CookieManager.getInstance().removeAllCookies(null)
+            // API19 移植：CookieManager.removeAllCookies(ValueCallback) 需 API21，4.4 上改用同步 removeAllCookie
+            if (draftKey == null || !complete) {
+                if (SDK_INT >= 21) {
+                    CookieManager.getInstance().removeAllCookies(null)
+                } else {
+                    @Suppress("DEPRECATION")
+                    CookieManager.getInstance().removeAllCookie()
+                }
+            }
         }
         super.onDestroy()
     }

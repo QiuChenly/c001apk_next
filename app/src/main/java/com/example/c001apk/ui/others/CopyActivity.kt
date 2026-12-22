@@ -43,9 +43,11 @@ class CopyActivity : BaseActivity<ActivityCopyBinding>() {
         intent.getStringExtra("text")?.let {
             val linkText = getAllLinkAndText(it)
             binding.textView.apply {
-                text = Html.fromHtml(
-                    linkText.replace("\n", "<br/>"),
-                    Html.FROM_HTML_MODE_COMPACT
+                // API19 移植：Html.fromHtml(String, int) 需 API24，4.4 上回退到已废弃的 Html.fromHtml(String)
+                text = (if (android.os.Build.VERSION.SDK_INT >= 24)
+                    Html.fromHtml(linkText.replace("\n", "<br/>"), Html.FROM_HTML_MODE_COMPACT)
+                else
+                    @Suppress("DEPRECATION") Html.fromHtml(linkText.replace("\n", "<br/>"))
                 ).toString()
                 highlightColor = ColorUtils.setAlphaComponent(
                     MaterialColors.getColor(

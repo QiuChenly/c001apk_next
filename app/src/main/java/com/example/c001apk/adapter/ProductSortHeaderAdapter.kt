@@ -113,8 +113,7 @@ class ProductSortHeaderAdapter(
                         layoutParams = LinearLayout.LayoutParams(
                             0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
                         )
-                        insetLeft = 0
-                        insetRight = 0
+                        // API19 移植：material 1.10 的 MaterialButton 无 insetLeft/insetRight 扩展（1.14 新增），已移除
                         setSingleLine(true)
                     }
                     // 与 item_product_sort_header.xml 里写死的三段按钮保持一致的外观 ✓

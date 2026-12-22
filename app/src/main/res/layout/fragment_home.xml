@@ -31,6 +31,7 @@
 
                 图标用 ic_menu（☰）✓ 跟 rikkahub 主页左上角一致 ✓
             -->
+            <!-- API19 移植：tooltipText 需 API26，已移除（mine/search/message 三处） -->
             <ImageView
                 android:id="@+id/mine"
                 android:layout_width="wrap_content"
@@ -40,8 +41,7 @@
                 android:background="?actionBarItemBackground"
                 android:contentDescription="@string/tab_mine"
                 android:padding="12dp"
-                android:src="@drawable/ic_menu"
-                android:tooltipText="@string/tab_mine"
+                app:srcCompat="@drawable/ic_menu"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -68,8 +68,7 @@
                 android:layout_marginStart="10dp"
                 android:layout_marginEnd="10dp"
                 android:background="?actionBarItemBackground"
-                android:src="@drawable/ic_search"
-                android:tooltipText="@string/search"
+                app:srcCompat="@drawable/ic_search"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/message"
                 app:layout_constraintStart_toEndOf="@id/tabLayout"
@@ -89,7 +88,6 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:padding="10dp"
-                android:tooltipText="@string/message_center"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -98,7 +96,7 @@
                     android:layout_width="24dp"
                     android:layout_height="24dp"
                     android:contentDescription="@string/message_center"
-                    android:src="@drawable/ic_message_outline" />
+                    app:srcCompat="@drawable/ic_message_outline" />
 
                 <TextView
                     android:id="@+id/messageBadge"

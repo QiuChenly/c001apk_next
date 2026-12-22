@@ -3,6 +3,7 @@ package com.example.c001apk.adapter
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.text.Html
 import android.view.LayoutInflater
 import android.widget.ImageView
@@ -10,7 +11,10 @@ import android.widget.LinearLayout
 import android.view.View
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.text.method.LinkMovementMethodCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.databinding.BindingAdapter
 import com.example.c001apk.R
@@ -40,14 +44,19 @@ fun setExtraPic(imageView: ImageView, extraPic: String?) {
                     0
                 )
             )
-            val link = imageView.context.getDrawable(R.drawable.ic_link)
-            link?.setTint(
-                MaterialColors.getColor(
-                    imageView.context,
-                    com.google.android.material.R.attr.colorOnPrimary,
-                    0
+            // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+            val link = ContextCompat.getDrawable(imageView.context, R.drawable.ic_link)
+            // API19 移植：Drawable.setTint 需 API21，改 DrawableCompat.setTint
+            link?.let {
+                DrawableCompat.setTint(
+                    it,
+                    MaterialColors.getColor(
+                        imageView.context,
+                        com.google.android.material.R.attr.colorOnPrimary,
+                        0
+                    )
                 )
-            )
+            }
             setImageDrawable(link)
         }
     else {
@@ -140,8 +149,13 @@ fun setVerifyTitle(row: View, data: UserProfileResponse.Data?) {
     row.isVisible = !title.isNullOrEmpty()
     if (title.isNullOrEmpty()) return
     row.findViewById<TextView>(R.id.verifyTitleText)?.text = title
-    row.findViewById<ImageView>(R.id.verifyTitleBadge)?.backgroundTintList =
-        ColorStateList.valueOf(VerifyBadge.badgeColor(row.context, data?.uid, data?.verifyIcon))
+    // API19 移植：View.setBackgroundTintList 需 API21，改 ViewCompat.setBackgroundTintList（4.4 上为安全空操作）
+    row.findViewById<ImageView>(R.id.verifyTitleBadge)?.let { badge ->
+        ViewCompat.setBackgroundTintList(
+            badge,
+            ColorStateList.valueOf(VerifyBadge.badgeColor(row.context, data?.uid, data?.verifyIcon))
+        )
+    }
 }
 
 @BindingAdapter("setArticleImage")
@@ -200,7 +214,8 @@ fun setRows(
                 R.layout.item_home_icon_mini_scroll_card_item, linearLayout, false
             )
             if (isFeedContent == true)
-                view.background = context.getDrawable(R.drawable.round_corners_20)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                view.background = ContextCompat.getDrawable(context, R.drawable.round_corners_20)
             if (index != 0) {
                 view.layoutParams = ConstraintLayout.LayoutParams(
                     ConstraintLayout.LayoutParams.WRAP_CONTENT,
@@ -266,11 +281,14 @@ fun setLike(textView: TextView, isLike: Int?) {
                 androidx.appcompat.R.attr.colorPrimary,
                 0
             )
-        else textView.context.getColor(android.R.color.darker_gray)
+        // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+        else ContextCompat.getColor(textView.context, android.R.color.darker_gray)
         val size = textView.textSize.toInt()
-        val drawableLike = textView.context.getDrawable(R.drawable.ic_like).also { drawable ->
+        // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+        val drawableLike = ContextCompat.getDrawable(textView.context, R.drawable.ic_like).also { drawable ->
             drawable?.setBounds(0, 0, size, size)
-            drawable?.setTint(color)
+            // API19 移植：Drawable.setTint 需 API21，改 DrawableCompat.setTint
+            drawable?.let { DrawableCompat.setTint(it, color) }
         }
         textView.setCompoundDrawables(drawableLike, null, null, null)
         textView.setTextColor(color)
@@ -292,12 +310,15 @@ fun setFavorite(textView: TextView, isFavorite: Boolean?) {
             androidx.appcompat.R.attr.colorPrimary,
             0
         )
-    else textView.context.getColor(android.R.color.darker_gray)
+    // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+    else ContextCompat.getColor(textView.context, android.R.color.darker_gray)
     val size = textView.textSize.toInt()
-    val drawableFavorite = textView.context.getDrawable(R.drawable.ic_feed_favorite)
+    // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+    val drawableFavorite = ContextCompat.getDrawable(textView.context, R.drawable.ic_feed_favorite)
         .also { drawable ->
             drawable?.setBounds(0, 0, size, size)
-            drawable?.setTint(color)
+            // API19 移植：Drawable.setTint 需 API21，改 DrawableCompat.setTint
+            drawable?.let { DrawableCompat.setTint(it, color) }
         }
     textView.setCompoundDrawables(drawableFavorite, null, null, null)
     textView.setTextColor(color)
@@ -321,10 +342,11 @@ fun setCustomText(
     }
 
     textView.text =
-        if (isHtml == true && !customText.isNullOrEmpty()) Html.fromHtml(
-            customText,
-            Html.FROM_HTML_MODE_COMPACT
-        ) else if (isRichText == true && !customText.isNullOrEmpty()) {
+        // API19 移植：Html.fromHtml(String, int) 需 API24，4.4 上回退到已废弃的 Html.fromHtml(String)
+        if (isHtml == true && !customText.isNullOrEmpty()) (if (Build.VERSION.SDK_INT >= 24)
+            Html.fromHtml(customText, Html.FROM_HTML_MODE_COMPACT)
+        else
+            @Suppress("DEPRECATION") Html.fromHtml(customText)) else if (isRichText == true && !customText.isNullOrEmpty()) {
             textView.movementMethod = LinkTextView.LocalLinkMovementMethod.instance
             SpannableStringBuilderUtil.setText(
                 textView.context,

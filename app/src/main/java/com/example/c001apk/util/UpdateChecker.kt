@@ -14,7 +14,8 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.HttpUrl.Companion.toHttpUrl
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展 toHttpUrl，改用 HttpUrl.parse
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -194,9 +195,11 @@ object UpdateChecker {
 
     /** Common request for first-party metadata only; never use it for APK/CDN downloads. */
     internal fun metadataRequest(url: String): Request.Builder {
-        val target = url.toHttpUrl()
+        // API19 移植：HttpUrl.parse 失败返回 null，与 toHttpUrl 一样抛 IllegalArgumentException
+        val target = HttpUrl.parse(url) ?: throw IllegalArgumentException("unexpected url: $url")
         val builder = Request.Builder().url(target)
-        if (target.isHttps && target.host == "service.houlangs.cn") {
+        // API19 移植：okhttp 3.14.9 的 HttpUrl 是 Java getter，不能按 4.x Kotlin 属性访问
+        if (target.isHttps && target.host() == "service.houlangs.cn") {
             builder
                 .header("X-App-userrandomid", PrefManager.userRandomId)
                 .header("X-Client-SSaid", PrefManager.ssaid)
@@ -237,7 +240,8 @@ object UpdateChecker {
             val request = metadataRequest(BASE_URL).build()
             val body = client.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
-                resp.body?.string()
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+                resp.body()?.string()
             } ?: return@runCatching null
             val obj = JSONObject(body)
             Snapshot(
@@ -257,7 +261,8 @@ object UpdateChecker {
     suspend fun fetchConfig(url: String): String? = withContext(Dispatchers.IO) {
         runCatching {
             client.newCall(metadataRequest(url).build()).execute().use { resp ->
-                if (!resp.isSuccessful) null else resp.body?.string()
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+                if (!resp.isSuccessful) null else resp.body()?.string()
             }
         }.getOrNull()
     }

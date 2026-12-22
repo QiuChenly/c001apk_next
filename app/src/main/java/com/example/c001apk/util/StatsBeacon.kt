@@ -106,6 +106,11 @@ class StatsBeacon @Inject constructor(@ApplicationContext private val ctx: Conte
 
     private fun networkKind(): String = runCatching {
         val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        // API19 移植：activeNetwork / getNetworkCapabilities 为 API23+/API21+，4.4 上改用 activeNetworkInfo
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) {
+            val info = cm.activeNetworkInfo
+            return@runCatching if (info?.type == ConnectivityManager.TYPE_MOBILE) "cellular" else "non_cellular"
+        }
         val network = cm.activeNetwork
         val caps = network?.let { cm.getNetworkCapabilities(it) }
         if (caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true) "cellular"

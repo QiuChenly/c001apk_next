@@ -9,6 +9,7 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -221,16 +222,21 @@ class UserPagerFragment : BasePagerFragment() {
                 0
             )
         }
-        binding.toolBar.navigationIcon?.setTintList(ColorStateList.valueOf(color))
+        // API19 移植：Drawable.setTintList 需 API21，改 DrawableCompat.setTintList
+        binding.toolBar.navigationIcon?.let {
+            DrawableCompat.setTintList(it, ColorStateList.valueOf(color))
+        }
         binding.toolBar.menu?.let { menu ->
             for (i in 0 until menu.size()) {
                 val item = menu.getItem(i)
                 val icon = item.icon ?: continue
-                icon.mutate().setTint(color)
+                // API19 移植：Drawable.setTint 需 API21，改 DrawableCompat.setTint
+                DrawableCompat.setTint(icon.mutate(), color)
                 item.icon = icon
             }
         }
-        binding.toolBar.overflowIcon?.mutate()?.setTint(color)
+        // API19 移植：Drawable.setTint 需 API21，改 DrawableCompat.setTint
+        binding.toolBar.overflowIcon?.mutate()?.let { DrawableCompat.setTint(it, color) }
     }
 
     private fun getMenuTitle(title: CharSequence?): SpannableString {

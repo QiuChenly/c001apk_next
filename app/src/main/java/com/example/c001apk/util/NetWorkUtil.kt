@@ -55,6 +55,10 @@ object NetWorkUtil {
 
     fun isWifiConnected(): Boolean {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        // API19 移植：cm.activeNetwork / getNetworkCapabilities 为 API21+/API23+，4.4 上改用 activeNetworkInfo
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
+            return cm.activeNetworkInfo?.type == ConnectivityManager.TYPE_WIFI
+        }
         val network: Network? = cm.activeNetwork
         if (network != null) {
             val nc = cm.getNetworkCapabilities(network)

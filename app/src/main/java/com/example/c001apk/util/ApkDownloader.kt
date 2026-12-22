@@ -66,8 +66,9 @@ object ApkDownloader {
         }
         try {
             call.execute().use { response ->
-                if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                val body = response.body ?: throw IOException("响应为空")
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为函数调用
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+                val body = response.body() ?: throw IOException("响应为空")
                 val total = body.contentLength()
                 body.byteStream().use { input ->
                     file.outputStream().use { output ->

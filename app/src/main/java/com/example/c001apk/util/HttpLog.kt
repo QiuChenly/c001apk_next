@@ -230,10 +230,11 @@ object HttpLog {
                 val respBody = runCatching {
                     resp.peekBody(MAX_BODY_CHARS.toLong() * 4).string()
                 }.getOrDefault("")
+                // API19 移植：okhttp 3.14.9 的 Request/Response 是 Java getter，改为函数调用
                 record(
-                    method = req.method,
-                    url = req.url.toString(),
-                    status = resp.code,
+                    method = req.method(),
+                    url = req.url().toString(),
+                    status = resp.code(),
                     elapsedMs = ms,
                     reqBody = reqBody,
                     respBody = respBody,
@@ -241,8 +242,8 @@ object HttpLog {
                 resp
             } catch (e: Throwable) {
                 record(
-                    method = req.method,
-                    url = req.url.toString(),
+                    method = req.method(),
+                    url = req.url().toString(),
                     status = 0,
                     elapsedMs = System.currentTimeMillis() - t0,
                     reqBody = reqBody,
@@ -254,8 +255,10 @@ object HttpLog {
 
         private fun bodyToString(req: Request): String {
             return try {
-                val b = req.body ?: return ""
-                if (b.isDuplex()) return "<duplex>"
+                // API19 移植：okhttp 3.12.13 的 Request.body 是 Java getter，改为 body()
+                val b = req.body() ?: return ""
+                // API19 移植：okhttp 3.12.13 没有 RequestBody.isDuplex()（3.14 才加入），
+                // 3.12 本身不支持 duplex 请求体，直接省略该判断
                 val buf = Buffer()
                 b.writeTo(buf)
                 buf.readUtf8()

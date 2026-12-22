@@ -17,9 +17,10 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展（toMediaTypeOrNull/toRequestBody），改用 Java API
+import okhttp3.MediaType
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import javax.inject.Inject
@@ -312,7 +313,7 @@ class CollectionPickViewModel @Inject constructor(
         val md5 = MessageDigest.getInstance("MD5").digest(bytes)
             .joinToString("") { "%02x".format(it) }
         val part = MultipartBody.Part.createFormData(
-            "picFile", "$md5.$ext", bytes.toRequestBody(mime.toMediaTypeOrNull())
+            "picFile", "$md5.$ext", RequestBody.create(MediaType.parse(mime), bytes)
         )
         return runCatching {
             networkRepo.uploadCollectionImage(md5, part).firstOrNull()?.getOrNull()?.data

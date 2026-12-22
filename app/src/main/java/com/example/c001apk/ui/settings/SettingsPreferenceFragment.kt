@@ -21,6 +21,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.res.ResourcesCompat
 import androidx.preference.Preference
 import androidx.preference.PreferenceDataStore
 import androidx.preference.PreferenceFragmentCompat
@@ -116,7 +117,8 @@ class SettingsPreferenceFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setDivider(resources.getDrawable(R.drawable.divider, requireContext().theme))
+        // API19 移植：Resources.getDrawable(id, theme) 需 API21，改 ResourcesCompat.getDrawable（带主题）
+        setDivider(ResourcesCompat.getDrawable(resources, R.drawable.divider, requireContext().theme))
     }
 
     /**

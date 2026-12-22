@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  API19 移植：上游 material 1.14.0 新增的 Material3 Expressive 样式（Widget.Material3Expressive.* /
+  ThemeOverlay.Material3Expressive.*）在降级到 minSdk 14 的 material 1.10.0 后不存在。
+  这里用同名 style 指向 1.10.0 的 Material3 对应样式，保持 layout / themes 中原有引用不改。
+  来源映射：Widget.Material3Expressive.Button.* → Widget.Material3.Button.*；FAB → *.Primary 等。
+-->
+<resources>
+
+    <style name="ThemeOverlay.Material3Expressive.Dialog.Alert" parent="ThemeOverlay.Material3.Dialog.Alert" />
+    <style name="ThemeOverlay.Material3Expressive.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog" />
+
+    <style name="Widget.Material3Expressive.AppBarLayout" parent="Widget.Material3.AppBarLayout" />
+    <style name="Widget.Material3Expressive.BottomNavigationView" parent="Widget.Material3.BottomNavigationView" />
+    <style name="Widget.Material3Expressive.Button" parent="Widget.Material3.Button" />
+    <style name="Widget.Material3Expressive.Button.ElevatedButton" parent="Widget.Material3.Button.ElevatedButton" />
+    <style name="Widget.Material3Expressive.Button.IconButton.Filled" parent="Widget.Material3.Button.IconButton.Filled" />
+    <style name="Widget.Material3Expressive.Button.IconButton.Outlined" parent="Widget.Material3.Button.IconButton.Outlined" />
+    <style name="Widget.Material3Expressive.Button.IconButton.Standard" parent="Widget.Material3.Button.IconButton" />
+    <style name="Widget.Material3Expressive.Button.IconButton.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal" />
+    <style name="Widget.Material3Expressive.Button.OutlinedButton" parent="Widget.Material3.Button.OutlinedButton" />
+    <style name="Widget.Material3Expressive.Button.TextButton" parent="Widget.Material3.Button.TextButton" />
+    <style name="Widget.Material3Expressive.Button.TextButton.Dialog" parent="Widget.Material3.Button.TextButton.Dialog" />
+    <style name="Widget.Material3Expressive.Button.TextButton.Snackbar" parent="Widget.Material3.Button.TextButton.Snackbar" />
+    <style name="Widget.Material3Expressive.Button.TonalButton" parent="Widget.Material3.Button.TonalButton" />
+    <style name="Widget.Material3Expressive.CircularProgressIndicator" parent="Widget.Material3.CircularProgressIndicator" />
+    <style name="Widget.Material3Expressive.CollapsingToolbar" parent="Widget.Material3.CollapsingToolbar" />
+    <style name="Widget.Material3Expressive.CollapsingToolbar.Large" parent="Widget.Material3.CollapsingToolbar.Large" />
+    <style name="Widget.Material3Expressive.CollapsingToolbar.Medium" parent="Widget.Material3.CollapsingToolbar.Medium" />
+    <style name="Widget.Material3Expressive.ExtendedFloatingActionButton.Large" parent="Widget.Material3.ExtendedFloatingActionButton.Primary" />
+    <style name="Widget.Material3Expressive.ExtendedFloatingActionButton.Medium" parent="Widget.Material3.ExtendedFloatingActionButton.Primary" />
+    <style name="Widget.Material3Expressive.ExtendedFloatingActionButton.Small" parent="Widget.Material3.ExtendedFloatingActionButton.Primary" />
+    <style name="Widget.Material3Expressive.FloatingActionButton" parent="Widget.Material3.FloatingActionButton.Primary" />
+    <style name="Widget.Material3Expressive.FloatingActionButton.Large" parent="Widget.Material3.FloatingActionButton.Large.Primary" />
+    <style name="Widget.Material3Expressive.FloatingActionButton.Medium" parent="Widget.Material3.FloatingActionButton.Primary" />
+    <style name="Widget.Material3Expressive.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator" />
+    <style name="Widget.Material3Expressive.MaterialButtonToggleGroup" parent="Widget.Material3.MaterialButtonToggleGroup" />
+    <style name="Widget.Material3Expressive.NavigationRailView" parent="Widget.Material3.NavigationRailView" />
+    <style name="Widget.Material3Expressive.SearchBar" parent="Widget.Material3.SearchBar" />
+    <style name="Widget.Material3Expressive.SearchView" parent="Widget.Material3.SearchView" />
+    <style name="Widget.Material3Expressive.SearchView.Toolbar" parent="Widget.Material3.SearchView.Toolbar" />
+    <style name="Widget.Material3Expressive.Slider.Xsmall" parent="Widget.Material3.Slider" />
+    <style name="Widget.Material3Expressive.Toolbar" parent="Widget.Material3.Toolbar" />
+    <style name="Widget.Material3Expressive.Toolbar.Surface" parent="Widget.Material3.Toolbar.Surface" />
+
+</resources>

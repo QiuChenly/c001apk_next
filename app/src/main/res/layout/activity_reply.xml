@@ -27,11 +27,13 @@
         android:scrollbars="none"
         android:visibility="gone">
 
+        <!-- API19 移植：paddingHorizontal 需 API26，改 paddingStart/End -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:paddingTop="8dp"
             android:paddingBottom="16dp">
 
@@ -181,11 +183,13 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- API19 移植：layout_marginHorizontal 需 API26，改 layout_marginStart/End -->
         <LinearLayout
             android:id="@+id/publishTargetRow"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:orientation="vertical"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
@@ -218,11 +222,13 @@
 
         </com.google.android.material.textfield.TextInputLayout>
 
+        <!-- API19 移植：layout_marginHorizontal 需 API26，改 layout_marginStart/End -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/extraUrlLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
             android:background="@drawable/round_corners_12"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
@@ -329,7 +335,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/ic_face" />
+                app:srcCompat="@drawable/ic_face" />
 
             <ImageView
                 android:id="@+id/imageBtn"
@@ -338,7 +344,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/ic_image" />
+                app:srcCompat="@drawable/ic_image" />
 
             <ImageView
                 android:id="@+id/atBtn"
@@ -347,7 +353,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/ic_at"
+                app:srcCompat="@drawable/ic_at"
                 android:tint="?attr/colorControlNormal" />
 
             <ImageView
@@ -357,7 +363,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/outline_tag_24" />
+                app:srcCompat="@drawable/outline_tag_24" />
 
             <ImageView
                 android:id="@+id/appBtn"
@@ -366,7 +372,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/outline_widgets_24"
+                app:srcCompat="@drawable/outline_widgets_24"
                 android:visibility="gone" />
 
             <ImageView
@@ -376,7 +382,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/outline_add_circle_outline_24" />
+                app:srcCompat="@drawable/outline_add_circle_outline_24" />
 
             <ImageView
                 android:id="@+id/keyboardBtn"
@@ -385,7 +391,7 @@
                 android:layout_weight="1"
                 android:background="?attr/actionBarItemBackground"
                 android:padding="8dp"
-                android:src="@drawable/outline_keyboard_hide_24" />
+                app:srcCompat="@drawable/outline_keyboard_hide_24" />
 
         </LinearLayout>
 

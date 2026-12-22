@@ -3,6 +3,7 @@ package com.example.c001apk.ui.message
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.core.view.setPadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -18,6 +19,7 @@ import com.example.c001apk.logic.model.MessageResponse
 import com.example.c001apk.ui.feed.FeedActivity
 import com.example.c001apk.util.IntentUtil
 import com.example.c001apk.util.dp
+import com.example.c001apk.util.setCompatForeground
 
 /**
  * 消息中心外层列表：把各类未读（@我 / @我的评论 / 评论回复 / 赞 / 关注）混排在一起。
@@ -148,9 +150,14 @@ class MessageCenterAdapter(
                 val binding = ItemMessageItemBinding.inflate(inflater, parent, false)
                 // 跟分类页的小秘书条目同一套卡片样式，两处看起来是一回事
                 binding.root.setPadding(10.dp)
-                binding.root.background = parent.context.getDrawable(R.drawable.round_corners_12)
-                binding.root.foreground =
-                    parent.context.getDrawable(R.drawable.selector_bg_12_trans)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                binding.root.background =
+                    ContextCompat.getDrawable(parent.context, R.drawable.round_corners_12)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable；
+                // View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                binding.root.setCompatForeground(
+                    ContextCompat.getDrawable(parent.context, R.drawable.selector_bg_12_trans)
+                )
                 NotifyViewHolder(binding, listener)
             }
 

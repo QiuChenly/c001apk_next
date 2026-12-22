@@ -26,8 +26,9 @@ object LivePhotoPlayer {
                         .header("User-Agent", PrefManager.USER_AGENT)
                         .header("Referer", "https://www.coolapk.com/").build()
                     client.newCall(request).execute().use { response ->
-                        check(response.isSuccessful) { "HTTP ${response.code}" }
-                        val body = response.body ?: error("空响应")
+                        // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为函数调用
+                        check(response.isSuccessful) { "HTTP ${response.code()}" }
+                        val body = response.body() ?: error("空响应")
                         body.byteStream().use { input -> file.outputStream().use { input.copyTo(it) } }
                         check(file.length() > 0) { "空文件" }
                         AppLog.i(LogModule.CARD, "LivePhoto", "SAVE complete $name bytes=${file.length()}")

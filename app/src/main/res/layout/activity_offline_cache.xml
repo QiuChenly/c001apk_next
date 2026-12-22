@@ -33,12 +33,15 @@
         android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <!-- API19 移植：paddingHorizontal/paddingVertical 需 API26，改 paddingStart/End/Top/Bottom -->
         <TextView
             android:id="@+id/savingTip"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="8dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
             android:textColor="?attr/colorPrimary"
             android:textSize="13sp"
             android:visibility="gone"

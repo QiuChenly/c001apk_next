@@ -29,7 +29,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Dns
 import okhttp3.Request
-import okio.ByteString.Companion.toByteString
+// API19 移植：使用项目已有的 ByteArray.toHex()（ImageUtil.toHex）替代 okio 的 toByteString().hex()
+import com.example.c001apk.util.ImageUtil.toHex
 
 internal object WifiUpdateDownload {
     const val DIRECTORY = "self-update"
@@ -45,6 +46,11 @@ internal object WifiUpdateDownload {
 
     fun availableNetworks(context: Context) = callbackFlow {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        // API19 移植：NetworkCallback(registerDefaultNetworkCallback) 为 API21+/API24+，4.4 上直接返回空流（不触发回调）
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+            awaitClose { }
+            return@callbackFlow
+        }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { trySend(null) }
             override fun onLost(network: Network) { trySend(null) }
@@ -56,7 +62,12 @@ internal object WifiUpdateDownload {
                 })
             }
         }
-        manager.registerDefaultNetworkCallback(callback)
+        // API19 移植：registerDefaultNetworkCallback 需 API24，API21-23 用 registerNetworkCallback(NetworkRequest)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            manager.registerDefaultNetworkCallback(callback)
+        } else {
+            manager.registerNetworkCallback(android.net.NetworkRequest.Builder().build(), callback)
+        }
         awaitClose { manager.unregisterNetworkCallback(callback) }
     }.conflate().distinctUntilChanged()
 
@@ -97,8 +108,9 @@ internal object WifiUpdateDownload {
                 }
                 val digest = MessageDigest.getInstance("SHA-256")
                 call.execute().use { response ->
-                    if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-                    val body = response.body ?: throw IOException("Empty APK")
+                    // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为函数调用
+                    if (!response.isSuccessful) throw IOException("HTTP ${response.code()}")
+                    val body = response.body() ?: throw IOException("Empty APK")
                     if (body.contentLength() >= 0 && body.contentLength() != release.sizeBytes) {
                         throw IOException("Unexpected APK length")
                     }
@@ -123,7 +135,8 @@ internal object WifiUpdateDownload {
                             }
                         }
                     }
-                    if (bytes != release.sizeBytes || digest.digest().toByteString().hex() != release.sha256 ||
+                    // API19 移植：okhttp 3.14.9 带出的 okio 1.17 无 Kotlin 扩展 toByteString，改手工 hex
+                    if (bytes != release.sizeBytes || digest.digest().toHex() != release.sha256 ||
                         !matchesInstalledApp(context, partial, release.update.versionCode)
                     ) throw IOException("Unexpected APK content")
                     ensureActive()
@@ -151,7 +164,7 @@ internal object WifiUpdateDownload {
                         digest.update(buffer, 0, count)
                     }
                 }
-                digest.digest().toByteString().hex() == release.sha256 &&
+                digest.digest().toHex() == release.sha256 &&
                     matchesInstalledApp(context, file, release.update.versionCode)
             } catch (_: IOException) {
                 false

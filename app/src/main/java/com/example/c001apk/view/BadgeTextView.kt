@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -199,26 +200,17 @@ class BadgeTextView : AppCompatTextView {
             badgeRoundedRectRadius =
                 min(width - paddingVertical * 2, height - paddingHorizontal * 2) * radiusRatio
 
-            canvas.drawRoundRect(
-                (paddingHorizontal).toFloat(),
-                (paddingVertical).toFloat(),
+            // API19 移植：Canvas.drawRoundRect(float×7, Paint) 重载需 API21，4.4 上改用 RectF 重载
+            val rect = RectF(
+                paddingHorizontal.toFloat(),
+                paddingVertical.toFloat(),
                 (width - paddingHorizontal).toFloat(),
-                (height - paddingVertical).toFloat(),
-                badgeRoundedRectRadius,
-                badgeRoundedRectRadius,
-                paintBackground
+                (height - paddingVertical).toFloat()
             )
+            canvas.drawRoundRect(rect, badgeRoundedRectRadius, badgeRoundedRectRadius, paintBackground)
 
             if (drawBorder) {
-                canvas.drawRoundRect(
-                    (paddingHorizontal).toFloat(),
-                    (paddingVertical).toFloat(),
-                    (width - paddingHorizontal).toFloat(),
-                    (height - paddingVertical).toFloat(),
-                    badgeRoundedRectRadius,
-                    badgeRoundedRectRadius,
-                    paintBorder
-                )
+                canvas.drawRoundRect(rect, badgeRoundedRectRadius, badgeRoundedRectRadius, paintBorder)
             }
         }
 

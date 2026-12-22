@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
+<!-- API19 移植：根标签用 animated-selector 而不是 selector——appcompat 的 ResourceManagerInternal
+     只给 animated-selector 注册了委托（AnimatedStateListDrawableCompat，子项经 AppCompatResources 加载，
+     支持嵌套 <vector>）；selector 会退回 4.4 平台解析，子项 <vector> 直接崩 invalid drawable tag vector -->
+<animated-selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_home_baseline" android:state_checked="true" />
     <item android:drawable="@drawable/ic_home_outline" />
-</selector>
+</animated-selector>

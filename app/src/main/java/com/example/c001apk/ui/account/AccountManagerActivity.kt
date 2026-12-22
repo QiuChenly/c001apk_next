@@ -2,6 +2,7 @@ package com.example.c001apk.ui.account
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -100,13 +101,22 @@ class AccountManagerActivity : BaseActivity<ActivityAccountManagerBinding>() {
         binding.btnLogout.isEnabled = false
         // Web login and embedded Coolapk pages share this WebView cookie jar.
         // Finish clearing it before entering the new account's pages.
-        android.webkit.CookieManager.getInstance().removeAllCookies {
+        // API19 移植：CookieManager.removeAllCookies(ValueCallback) 需 API21；
+        // 4.4 上改同步 removeAllCookie，清完直接走重启流程
+        val restart: () -> Unit = {
             if (!isFinishing && !isDestroyed) {
                 startActivity(Intent(this, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 })
                 finish()
             }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            android.webkit.CookieManager.getInstance().removeAllCookies { restart() }
+        } else {
+            @Suppress("DEPRECATION")
+            android.webkit.CookieManager.getInstance().removeAllCookie()
+            restart()
         }
     }
 }

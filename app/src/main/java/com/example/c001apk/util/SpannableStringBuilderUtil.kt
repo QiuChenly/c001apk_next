@@ -47,11 +47,15 @@ object SpannableStringBuilderUtil {
         val mess: Spanned =
             if (MarkdownUtils.isMarkdown(src))
                 MarkdownUtils.parse(mContext, src, availWidth)
-            else
+            // API19 移植：Html.fromHtml(String, int) 需 API24，4.4 上回退到已废弃的 Html.fromHtml(String)
+            else if (android.os.Build.VERSION.SDK_INT >= 24)
                 Html.fromHtml(
                     src.replace("\n", "<br/>"),
                     Html.FROM_HTML_MODE_COMPACT
                 )
+            else
+                @Suppress("DEPRECATION")
+                Html.fromHtml(src.replace("\n", "<br/>"))
         val builder = SpannableStringBuilder(mess)
         val urls = builder.getSpans(
             0, mess.length,

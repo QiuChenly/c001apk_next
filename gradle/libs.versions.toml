@@ -4,14 +4,16 @@ appcenter = "5.0.4"
 appcompat = "1.6.1"
 borderview = "1.1.0"
 constraintlayout = "2.1.4"
-core-ktx = "1.13.1"
+# API19 移植：1.13.1 及以下均要求 minSdk<=19 但 1.12.0 缓存可用且与降级后的 material 1.10 匹配
+core-ktx = "1.12.0"
 espresso-core = "3.5.1"
-exifinterface = "1.3.7"
+# 1.3.7 不在离线缓存；1.3.6 minSdk 14
+exifinterface = "1.3.6"
 flexbox = "3.0.0"
-# 1.7.0 prepareBackStackState indexes size-1 on an empty predictive-back stack.
-# 1.8.9 includes the upstream empty-stack guard; keep system predictive back enabled.
-fragment-ktx = "1.8.9"
+# API19 移植：1.8.9 的 AAR minSdk=21，降到 minSdk 14 的 1.6.2
+fragment-ktx = "1.6.2"
 glide = "4.16.0"
+# API19 移植：glide-transformations 4.3.0 minSdk=21 已移除，ColorFilterTransformation 由本应用自实现（见 ColorFilterTransformation.kt）
 glide-transformations = "4.3.0"
 hilt = "2.51.1"
 immersionbar = "3.2.2"
@@ -25,17 +27,23 @@ markwon = "4.6.2"
 ksp = "1.9.24-1.0.20"
 leakcanary = "2.14"
 lifecycle-extensions = "2.2.0"
-lifecycle-livedata-ktx = "2.7.0"
-material = "1.14.0"
+# API19 移植：2.7.0 的 AAR minSdk=19，2.6.2 minSdk=14 更保险
+lifecycle-livedata-ktx = "2.6.2"
+# API19 移植：1.14.0 的 AAR minSdk=23，降到 minSdk 14 的 1.10.0
+material = "1.10.0"
 material-preference = "2.0.0"
 # rikka 2.7.2 的 class 文件是 Java 21(65.0)，CI 的 JDK 17 读不了（kapt 直接报 wrong version 65.0）。
 # 2.7.0 是 Java 8 字节码，且它引用的 material 资源在 1.14.0 里全部存在（已逐个核对），故停在 2.7.0。
+# API19 移植：rikka 系列 AAR minSdk=21/23，待处理（见 TODO）
 material-version = "2.7.0"
 materialthemebuilder = "1.3.3"
 # 视频播放：B 站给的是 DASH（视频 .m4s + 音频 .m4s 分两条），且要带 Referer 请求头，
 # 内置 VideoView/MediaPlayer 既合不了流也设不了头，只有 ExoPlayer 一条路。
 media3 = "1.4.1"
-okhttp = "4.12.0"
+# API19 移植：okhttp 4.x 的 AndroidPlatform 静态初始化在 SDK_INT<21 直接抛 IllegalStateException；
+# 3.14.9 的 AndroidPlatform.buildIfSupported 在 SDK_INT<21 同样 throw IllegalStateException("Expected Android API level 21+")，
+# 只有 3.12.13 对 API<21 走 OptionalMethod 兼容分支，故统一降到 3.12.13
+okhttp = "3.12.13"
 oss-android-sdk = "2.9.19"
 preference-ktx = "1.2.1"
 recyclerview = "1.3.2"

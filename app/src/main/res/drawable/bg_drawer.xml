@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    侧边栏抽屉的背景：右侧上下圆角 24dp（2026-10-24 UI 大改 ✓）
-
-    ⚠️ 圆角只做右边 ✓ 左边贴着屏幕边缘，做圆角会露出缝隙 ✗
-    颜色用 colorSurface ✓ 跟 Material 3 的抽屉语义一致（深色模式自动跟随）
--->
+<!-- API19 移植：原 drawable/ 下 shape 的 android:color 引用 ?attr/colorSurface，Android 4.4 的
+     GradientDrawable 不解析主题属性（TypedArray.getColor 抛 Can't convert to color: type=0x2），
+     该文件已移到 drawable-v21/；这里是 API19 静态色降级版（M3 浅色 surface） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-
-    <solid android:color="?attr/colorSurface" />
-
+    <solid android:color="#FFFFFBFF" />
     <corners
         android:topRightRadius="24dp"
         android:bottomRightRadius="24dp" />
-
 </shape>

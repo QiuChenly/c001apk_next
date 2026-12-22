@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.MediaItem
@@ -84,12 +85,15 @@ class FeedVideoView @JvmOverloads constructor(
     }
     private val loading = ProgressBar(context).apply {
         isIndeterminate = true
-        indeterminateTintList = ColorStateList.valueOf(
+        // API19 移植：ProgressBar.setIndeterminateTintList 需 API21（4.4 上 NoSuchMethodError），
+        // 改为给 indeterminateDrawable 设置 SRC_IN 颜色滤镜，低版本观感一致
+        indeterminateDrawable?.setColorFilter(
             MaterialColors.getColor(
                 this@FeedVideoView,
                 com.google.android.material.R.attr.colorOnSurfaceVariant,
                 Color.WHITE
-            )
+            ),
+            android.graphics.PorterDuff.Mode.SRC_IN
         )
     }
     private val durationText = TextView(context).apply {
@@ -102,7 +106,8 @@ class FeedVideoView @JvmOverloads constructor(
         context, null, android.R.attr.progressBarStyleHorizontal
     ).apply {
         max = PROGRESS_MAX
-        progressDrawable = context.getDrawable(R.drawable.bg_video_progress)
+        // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+        progressDrawable = ContextCompat.getDrawable(context, R.drawable.bg_video_progress)
     }
     private val playerView = PlayerView(context).apply {
         useController = false

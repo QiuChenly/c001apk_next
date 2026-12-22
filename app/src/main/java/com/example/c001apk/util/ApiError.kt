@@ -77,7 +77,8 @@ data class ApiError(
                     title = msg,
                     detail = detailFromBody(body),
                     statusCode = code,
-                    path = runCatching { t.response()?.raw()?.request?.url?.encodedPath }.getOrNull(),
+                    // API19 移植：okhttp 3.14.9 的 Response/Request/HttpUrl 是 Java getter，改为函数调用
+                    path = runCatching { t.response()?.raw()?.request()?.url()?.encodedPath() }.getOrNull(),
                 )
             }
 

@@ -154,7 +154,8 @@ class WebViewActivity : BaseActivity<ActivityWebViewBinding>() {
             it.settings.apply {
                 javaScriptEnabled = true
                 blockNetworkImage = false
-                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                // API19 移植：WebSettings.setMixedContentMode 需 API21，4.4 上跳过
+                if (SDK_INT >= 21) mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
                 domStorageEnabled = true
                 setSupportZoom(true)
                 builtInZoomControls = true
@@ -184,7 +185,8 @@ class WebViewActivity : BaseActivity<ActivityWebViewBinding>() {
             }
             CookieManager.getInstance().apply {
                 setAcceptCookie(true)
-                setAcceptThirdPartyCookies(webView, true)
+                // API19 移植：CookieManager.setAcceptThirdPartyCookies（API21）在 4.4 上不存在，跳过
+                if (SDK_INT >= 21) setAcceptThirdPartyCookies(webView, true)
                 // 跨子域（m/www/api 等）注入登录态 cookie；具体逻辑见 applyCoolapkCookies
                 applyCoolapkCookies(url)
             }
@@ -270,64 +272,22 @@ class WebViewActivity : BaseActivity<ActivityWebViewBinding>() {
                         handler?.cancel()
                     }
 
+                    // API19 移植：API24 前 WebView 只回调旧签名 String 版；API24+ 回调 WebResourceRequest 版。
+                    // 两个版本各自走一个重载，互不重复；内部委托给 handleOverrideUrl。
+                    @Suppress("DEPRECATION", "OverridingDeprecatedMember")
+                    override fun shouldOverrideUrlLoading(webView: WebView?, url: String?): Boolean {
+                        // 仅 API<24 使用旧签名
+                        return if (SDK_INT < 24) url != null && handleOverrideUrl(webView, url)
+                        else super.shouldOverrideUrlLoading(webView, url)
+                    }
+
                     override fun shouldOverrideUrlLoading(
                         webView: WebView?, request: WebResourceRequest?
                     ): Boolean {
-                        request?.let {
-                            try {
-                                //处理intent协议
-                                if (request.url.toString().startsWith("intent://")) {
-                                    val intent: Intent
-                                    try {
-                                        intent = Intent.parseUri(
-                                            request.url.toString(), Intent.URI_INTENT_SCHEME
-                                        )
-                                        intent.addCategory("android.intent.category.BROWSABLE")
-                                        intent.component = null
-                                        intent.selector = null
-                                        val resolves =
-                                            context.packageManager.queryIntentActivities(intent, 0)
-                                        if (resolves.size > 0) {
-                                            startActivityIfNeeded(intent, -1)
-                                        }
-                                        return true
-                                    } catch (e: URISyntaxException) {
-                                        e.printStackTrace()
-                                    }
-                                }
-                                // 处理自定义scheme协议
-                                if (!request.url.toString().startsWith("http")) {
-                                    webView?.let {
-                                        Snackbar.make(
-                                            it,
-                                            "当前网页将要打开外部链接，是否打开",
-                                            Snackbar.LENGTH_SHORT
-                                        ).setAction("打开") {
-                                            try {
-                                                val intent = Intent(
-                                                    Intent.ACTION_VIEW,
-                                                    Uri.parse(request.url.toString())
-                                                )
-                                                intent.flags =
-                                                    (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                                                startActivity(intent)
-                                            } catch (e: Exception) {
-                                                Toast.makeText(
-                                                    this@WebViewActivity,
-                                                    "打开失败",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
-                                                e.printStackTrace()
-                                            }
-                                        }.show()
-                                    }
-                                    return true
-                                }
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                        }
-                        return super.shouldOverrideUrlLoading(webView, request)
+                        // 仅 API24+ 使用新重载
+                        return if (SDK_INT >= 24 && request != null) {
+                            handleOverrideUrl(webView, request.url.toString())
+                        } else super.shouldOverrideUrlLoading(webView, request)
                     }
                 }
                 webChromeClient = object : WebChromeClient() {
@@ -364,6 +324,67 @@ class WebViewActivity : BaseActivity<ActivityWebViewBinding>() {
     private fun isCoolapkHost(url: String): Boolean {
         val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull() ?: return false
         return host == "coolapk.com" || host.endsWith(".coolapk.com")
+    }
+
+    /**
+     * 处理 WebView 拦截到的 URL：intent:// 协议交给系统能处理的 Activity，
+     * 其他非 http(s) 自定义协议底部提示用户确认后用系统打开。
+     * 返回 true 表示已消费该跳转（WebView 不再加载）。
+     * API19 移植：从原 shouldOverrideUrlLoading 抽出，供 API24 前旧签名与 API24+ 新重载共用。
+     */
+    private fun handleOverrideUrl(webView: WebView?, url: String): Boolean {
+        try {
+            //处理intent协议
+            if (url.startsWith("intent://")) {
+                try {
+                    val intent: Intent = Intent.parseUri(
+                        url, Intent.URI_INTENT_SCHEME
+                    )
+                    intent.addCategory("android.intent.category.BROWSABLE")
+                    intent.component = null
+                    intent.selector = null
+                    val resolves =
+                        packageManager.queryIntentActivities(intent, 0)
+                    if (resolves.size > 0) {
+                        startActivityIfNeeded(intent, -1)
+                    }
+                    return true
+                } catch (e: URISyntaxException) {
+                    e.printStackTrace()
+                }
+            }
+            // 处理自定义scheme协议
+            if (!url.startsWith("http")) {
+                webView?.let {
+                    Snackbar.make(
+                        it,
+                        "当前网页将要打开外部链接，是否打开",
+                        Snackbar.LENGTH_SHORT
+                    ).setAction("打开") {
+                        try {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse(url)
+                            )
+                            intent.flags =
+                                (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            startActivity(intent)
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                this@WebViewActivity,
+                                "打开失败",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            e.printStackTrace()
+                        }
+                    }.show()
+                }
+                return true
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return false
     }
 
     /**

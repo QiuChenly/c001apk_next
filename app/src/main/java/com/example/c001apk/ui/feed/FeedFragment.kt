@@ -383,7 +383,13 @@ class FeedFragment : BaseFragment<FragmentFeedBinding>() {
         // lifted elevation too (translationZ alone is added to, not a replacement for elevation).
         // These layers use outlineProvider=none in XML: Z is for ordering only, never a
         // shadow beneath the opaque status-bar mask. Do not lower Z to suppress shadows.
-        val overlayZ = maxOf(binding.appBar.z + 1f, 16.dp.toFloat())
+        // API19 移植：View.getZ() 需 API21（4.4 上 NoSuchMethodError），低版本没有 Z 轴排序能力，
+        // 退回固定数值即可（ViewCompat.setTranslationZ 在 4.4 上同样是空操作）
+        val overlayZ = if (SDK_INT >= android.os.Build.VERSION_CODES.LOLLIPOP) {
+            maxOf(binding.appBar.z + 1f, 16.dp.toFloat())
+        } else {
+            16.dp.toFloat()
+        }
         ViewCompat.setTranslationZ(binding.authorOverlay, overlayZ)
         ViewCompat.setTranslationZ(binding.topMask, overlayZ + 1f)
         binding.authorOverlay.follow(binding.titleProfileAnchor, binding.titleProfile) {

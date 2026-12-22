@@ -17,7 +17,8 @@ object GlideProgressSupport {
             response.newBuilder()
                 .body(
                     OkHttpProgressResponseBody(
-                        request.url, response.body,
+                        // API19 移植：okhttp 4→3.14.9 降级，response.body 是函数 body()（4.x 的 Kotlin 属性访问不可用）
+                        request.url(), response.body(),
                         listener
                     )
                 )
@@ -138,7 +139,8 @@ object GlideProgressSupport {
 
         override fun source(): BufferedSource {
             if (mBufferedSource == null) {
-                mBufferedSource = source(mResponseBody!!.source()).buffer()
+                // API19 移植：okio 1.17 的 Source 没有 Kotlin `.buffer()` 扩展，改用 Okio.buffer(Source)
+                mBufferedSource = Okio.buffer(source(mResponseBody!!.source()))
             }
             return mBufferedSource!!
         }

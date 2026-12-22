@@ -64,7 +64,8 @@ class WebViewFragment : Fragment() {
         webView.settings.apply {
             javaScriptEnabled = true
             blockNetworkImage = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            // API19 移植：WebSettings.setMixedContentMode 需 API21，4.4 上跳过
+            if (SDK_INT >= 21) mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             domStorageEnabled = true
             setSupportZoom(true)
             builtInZoomControls = true
@@ -98,7 +99,8 @@ class WebViewFragment : Fragment() {
     private fun loadUrlInWebView(webView: WebView, url: String) {
         CookieManager.getInstance().apply {
             setAcceptCookie(true)
-            setAcceptThirdPartyCookies(webView, true)
+            // API19 移植：CookieManager.setAcceptThirdPartyCookies（API21）在 4.4 上不存在，跳过
+            if (SDK_INT >= 21) setAcceptThirdPartyCookies(webView, true)
             applyCoolapkCookies(url)
         }
         webView.webViewClient = object : android.webkit.WebViewClient() {
@@ -121,48 +123,66 @@ class WebViewFragment : Fragment() {
                 handler?.cancel()
             }
 
+            // API19 移植：API24 前 WebView 只回调旧签名 String 版；API24+ 回调 WebResourceRequest 版。
+            // 两个版本各自走一个重载，互不重复。
+            @Suppress("DEPRECATION", "OverridingDeprecatedMember")
+            override fun shouldOverrideUrlLoading(webView: WebView?, url: String?): Boolean {
+                // 仅 API<24 使用旧签名（API24+ 走新重载，避免两处拦截）
+                return if (SDK_INT < 24) url != null && handleUrl(webView, url)
+                else super.shouldOverrideUrlLoading(webView, url)
+            }
+
             override fun shouldOverrideUrlLoading(
                 webView: WebView?, request: WebResourceRequest?
             ): Boolean {
-                request?.let {
-                    try {
-                        // intent 协议（如打开 app）
-                        if (request.url.toString().startsWith("intent://")) {
-                            try {
-                                val intent = Intent.parseUri(
-                                    request.url.toString(), Intent.URI_INTENT_SCHEME
-                                )
-                                intent.addCategory("android.intent.category.BROWSABLE")
-                                intent.component = null
-                                intent.selector = null
-                                if (context?.packageManager
-                                        ?.queryIntentActivities(intent, 0)?.isNotEmpty() == true
-                                ) {
-                                    startActivity(intent)
-                                }
-                            } catch (e: URISyntaxException) {
-                                e.printStackTrace()
-                            }
-                            return true
-                        }
-                        // 非 http 自定义协议交给系统
-                        if (!request.url.toString().startsWith("http")) {
-                            try {
-                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(request.url.toString())))
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                            return true
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
-                }
-                return super.shouldOverrideUrlLoading(webView, request)
+                // 仅 API24+ 使用新重载
+                return if (SDK_INT >= 24 && request != null) handleUrl(webView, request.url.toString())
+                else super.shouldOverrideUrlLoading(webView, request)
             }
         }
         // 注意：不能带 X-Requested-With: com.coolapk.market，否则 H5 返回 JSON 片段
         webView.loadUrl(url)
+    }
+
+    /**
+     * 处理 WebView 拦截到的 URL：intent:// 协议交给系统处理，非 http(s) 自定义协议交系统 Activity 打开。
+     * 返回 true 表示已消费该跳转（WebView 不再加载）。
+     * API19 移植：从原 shouldOverrideUrlLoading 抽出，供 API24 前旧签名与 API24+ 新重载共用。
+     */
+    private fun handleUrl(webView: WebView?, url: String): Boolean {
+        try {
+            // intent 协议（如打开 app）
+            if (url.startsWith("intent://")) {
+                try {
+                    val intent = Intent.parseUri(
+                        url, Intent.URI_INTENT_SCHEME
+                    )
+                    intent.addCategory("android.intent.category.BROWSABLE")
+                    intent.component = null
+                    intent.selector = null
+                    if (context?.packageManager
+                            ?.queryIntentActivities(intent, 0)?.isNotEmpty() == true
+                    ) {
+                        startActivity(intent)
+                    }
+                } catch (e: URISyntaxException) {
+                    e.printStackTrace()
+                }
+                return true
+            }
+            // 非 http 自定义协议交给系统
+            if (!url.startsWith("http")) {
+                try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+                return true
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return false
     }
 
     private fun isCoolapkHost(url: String): Boolean {

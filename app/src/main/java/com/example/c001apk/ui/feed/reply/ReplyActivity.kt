@@ -9,6 +9,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
@@ -32,7 +33,9 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
@@ -398,14 +401,19 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>(),
                                 0
                             )
                         )
-                        val link = getDrawable(R.drawable.ic_link)
-                        link?.setTint(
-                            MaterialColors.getColor(
-                                this,
-                                com.google.android.material.R.attr.colorOnPrimary,
-                                0
+                        // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable；
+                        // Drawable.setTint 需 API21，改 DrawableCompat.setTint（apply 内 this 是 ImageView，需显式指到 Activity）
+                        val link = ContextCompat.getDrawable(this@ReplyActivity, R.drawable.ic_link)
+                        link?.let {
+                            DrawableCompat.setTint(
+                                it,
+                                MaterialColors.getColor(
+                                    this@ReplyActivity,
+                                    com.google.android.material.R.attr.colorOnPrimary,
+                                    0
+                                )
                             )
-                        )
+                        }
                         Glide.with(this).load(link).into(this)
                     }
                 } else {
@@ -618,7 +626,8 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>(),
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 )
                 textSize = 12f
-                setTextColor(getColor(android.R.color.darker_gray))
+                // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+                setTextColor(ContextCompat.getColor(this@ReplyActivity, android.R.color.darker_gray))
             }
             bar.setOnRatingBarChangeListener { _, rating, fromUser ->
                 if (fromUser)
@@ -691,7 +700,8 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>(),
             addTextChangedListener(EmojiTextWatcher(this@ReplyActivity, binding.editText.textSize) {
                 if (binding.editText.text.toString().trim().isBlank()) {
                     binding.publish.isClickable = false
-                    binding.publish.setTextColor(getColor(android.R.color.darker_gray))
+                    // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+                    binding.publish.setTextColor(ContextCompat.getColor(this@ReplyActivity, android.R.color.darker_gray))
                 } else {
                     binding.publish.isClickable = true
                     binding.publish.setTextColor(
@@ -719,7 +729,9 @@ class ReplyActivity : BaseActivity<ActivityReplyBinding>(),
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        window.navigationBarColor = SurfaceColors.SURFACE_1.getColor(this)
+        // API19 移植：Window.setNavigationBarColor 需 API21，4.4 上直接跳过
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
+            window.navigationBarColor = SurfaceColors.SURFACE_1.getColor(this)
     }
 
     private fun showInput() {

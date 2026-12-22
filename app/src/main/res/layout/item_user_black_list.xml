@@ -32,7 +32,7 @@
             android:background="@drawable/bg_verify_badge"
             android:contentDescription="@null"
             android:padding="2dp"
-            android:src="@drawable/ic_verify_check"
+            app:srcCompat="@drawable/ic_verify_check"
             android:visibility="gone" />
     </FrameLayout>
 
@@ -69,7 +69,7 @@
         android:layout_height="wrap_content"
         android:background="?attr/actionBarItemBackground"
         android:padding="10dp"
-        android:src="@drawable/ic_close"
+        app:srcCompat="@drawable/ic_close"
         tools:ignore="ContentDescription" />
 
 </LinearLayout>

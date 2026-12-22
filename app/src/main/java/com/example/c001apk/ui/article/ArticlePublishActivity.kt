@@ -27,6 +27,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.HapticFeedbackConstantsCompat
 import androidx.core.view.ViewCompat
@@ -624,7 +625,8 @@ class ArticlePublishActivity : BaseActivity<ActivityArticlePublishBinding>(),
             if (ready)
                 MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0)
             else
-                getColor(android.R.color.darker_gray)
+                // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+                ContextCompat.getColor(this, android.R.color.darker_gray)
         )
     }
 

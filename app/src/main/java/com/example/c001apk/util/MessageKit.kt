@@ -182,7 +182,11 @@ object MessageKit {
         val raw = data.message.orEmpty()
         if (raw.isBlank()) return ""
         return if (raw.indexOf('<') < 0) MarkdownUtils.decodeEntities(raw).trim()
-        else Html.fromHtml(raw, Html.FROM_HTML_MODE_COMPACT).toString().trim()
+        // API19 移植：Html.fromHtml(String, int) 需 API24，4.4 上回退到已废弃的 Html.fromHtml(String)
+        else if (android.os.Build.VERSION.SDK_INT >= 24)
+            Html.fromHtml(raw, Html.FROM_HTML_MODE_COMPACT).toString().trim()
+        else
+            @Suppress("DEPRECATION") Html.fromHtml(raw).toString().trim()
     }
 
     /**
@@ -192,7 +196,11 @@ object MessageKit {
     private fun plainText(html: String): String {
         val text =
             if (html.indexOf('<') < 0) MarkdownUtils.decodeEntities(html)
-            else Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString()
+            // API19 移植：Html.fromHtml(String, int) 需 API24，4.4 上回退到已废弃的 Html.fromHtml(String)
+            else if (android.os.Build.VERSION.SDK_INT >= 24)
+                Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString()
+            else
+                @Suppress("DEPRECATION") Html.fromHtml(html).toString()
         return text.replace('\n', ' ').trim()
     }
     /**

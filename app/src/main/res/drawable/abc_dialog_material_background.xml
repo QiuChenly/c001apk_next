@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：rikkax appcompat 1.6.1（经 dev.rikka.rikkax.material 2.7.0 传递）只带 drawable-v21/
+     版本的 abc_dialog_material_background，官方 appcompat 1.6.1 在默认 drawable/ 下还有一份同内容
+     的降级版（供 API19 使用）。Android 4.4 无法解析 v21 限定资源，AppCompatDelegate.attachToWindow
+     读取主题 windowBackground 时抛 Resources$NotFoundException，这里按官方默认版补回。 -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="16dp"
+    android:insetTop="16dp"
+    android:insetRight="16dp"
+    android:insetBottom="16dp">
+    <shape android:shape="rectangle">
+        <corners android:radius="@dimen/abc_dialog_corner_radius_material" />
+        <solid android:color="@android:color/white" />
+    </shape>
+</inset>

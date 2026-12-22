@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?android:attr/colorControlHighlight">
-    <item android:id="@android:id/mask">
+<!-- API19 移植：原 drawable/ 下为 <ripple>（API21+），该文件已移至 drawable-v21/；
+     此处为 API19 降级版本：按下态半透明高亮，默认态为 round_corners_12 背景 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#000000" />
+            <solid android:color="#1F000000" />
             <corners android:radius="@dimen/ui_corner_large" />
         </shape>
     </item>
     <item android:drawable="@drawable/round_corners_12" />
-</ripple>
+</selector>

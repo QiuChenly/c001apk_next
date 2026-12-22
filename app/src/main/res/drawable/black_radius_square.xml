@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：原 drawable/ 版 android:color 引用 ?attr/colorPrimary（4.4 不解析主题属性），
+     已移到 drawable-v21/；这里是 API19 静态色降级版（M3 浅色 primary） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?attr/colorPrimary" />
+    <solid android:color="#FF6750A4" />
     <corners android:radius="10dp" />
 </shape>

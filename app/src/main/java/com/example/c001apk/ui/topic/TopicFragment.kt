@@ -3,11 +3,14 @@ package com.example.c001apk.ui.topic
 import com.example.c001apk.util.TransitionAnim
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -181,8 +184,17 @@ class TopicFragment : BasePagerFragment() {
         )
         header.followBtn.apply {
             text = if (followed) "已关注" else "关注"
-            backgroundTintList =
-                ColorStateList.valueOf(if (followed) muted else accent)
+            val tint = ColorStateList.valueOf(if (followed) muted else accent)
+            // API19 移植：View.setBackgroundTintList 需 API21（4.4 上 NoSuchMethodError），
+            // 改用 ViewCompat 兼容方法；4.4 上 ViewCompat 是空操作，再额外给背景 drawable 上色
+            ViewCompat.setBackgroundTintList(this, tint)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+                background?.mutate()?.let { d ->
+                    val wrapped = DrawableCompat.wrap(d)
+                    DrawableCompat.setTintList(wrapped, tint)
+                    background = wrapped
+                }
+            }
             setTextColor(if (followed) onMuted else onAccent)
         }
     }

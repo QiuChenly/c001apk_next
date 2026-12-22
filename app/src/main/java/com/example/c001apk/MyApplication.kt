@@ -8,6 +8,8 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import androidx.appcompat.app.AppCompatDelegate
+// API19 移植：minSdk 19 需 multidex，使用 MultiDexApplication 替代 Application
+import androidx.multidex.MultiDexApplication
 import com.example.c001apk.ui.others.BugHandlerActivity
 import com.example.c001apk.util.PrefManager
 import com.example.c001apk.util.RemoteConfig
@@ -24,7 +26,8 @@ import net.mikaelzero.mojito.view.sketch.core.Sketch
 import kotlin.system.exitProcess
 
 @HiltAndroidApp
-class MyApplication : Application() {
+// API19 移植：继承 MultiDexApplication（Android 4.x 自动安装附加 dex）
+class MyApplication : MultiDexApplication() {
 
     /**
      * 静默心跳上报（2026-10-25 ✓）
@@ -78,6 +81,11 @@ class MyApplication : Application() {
         // 网络传输调试模式（设置 - 高级）：放开进程级 HttpsURLConnection 默认校验，
         // 不放开的话抓包时走系统默认栈的图片会全部加载失败
         SslVerify.applyDebugGlobally()
+
+        // API19 移植：4.4 的 AppCompatActivity 在 getResources() 时会把 Resources 换成
+        // VectorEnabledTintResources，使 layout/菜单/selector 中的 <vector> 走 AppCompat 兼容层，
+        // 避免平台 ImageView 加载 vector XML 时抛 XmlPullParserException("invalid drawable tag vector")
+        AppCompatDelegate.setCompatVectorFromResourcesEnabled(true)
 
         AppCompatDelegate.setDefaultNightMode(PrefManager.darkTheme)
 
@@ -165,8 +173,16 @@ class MyApplication : Application() {
             }
         }.start()
 
-        Thread.setDefaultUncaughtExceptionHandler { _, paramThrowable ->
+        Thread.setDefaultUncaughtExceptionHandler { th, paramThrowable ->
             val exceptionMessage = android.util.Log.getStackTraceString(paramThrowable)
+
+            // API19 移植：4.4 的 logcat 看不到未捕获异常栈（被自定义 handler 吞掉后进程直接退出），
+            // 临时把崩溃栈写入应用私有目录，便于 adb run-as 取回定位
+            runCatching {
+                java.io.File(filesDir, "crash_last.txt").writeText(
+                    "thread=${th.name}\n$exceptionMessage"
+                )
+            }
 
             val intent = Intent(this, BugHandlerActivity::class.java)
             intent.putExtra("exception_message", exceptionMessage)

@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.widget.ImageView
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.example.c001apk.R
 import org.json.JSONObject
@@ -80,7 +82,9 @@ object VerifyBadge {
         val entry = uid?.let { remote[it] }
         entry?.color?.let { return it }
         val key = entry?.icon?.takeIf { it.isNotEmpty() } ?: icon
-        return context.getColor(
+        // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+        return ContextCompat.getColor(
+            context,
             if (key == "v_yellow") R.color.verify_badge_yellow else R.color.verify_badge_green
         )
     }
@@ -104,8 +108,11 @@ object VerifyBadge {
         val verified = isVerified(uid, status)
         imageView.isVisible = verified
         if (!verified) return
-        imageView.backgroundTintList =
+        // API19 移植：View.setBackgroundTintList 需 API21，改 ViewCompat.setBackgroundTintList（4.4 上为安全空操作）
+        ViewCompat.setBackgroundTintList(
+            imageView,
             ColorStateList.valueOf(badgeColor(imageView.context, uid, icon))
+        )
         imageView.contentDescription = title(uid, null) ?: "认证用户"
     }
 }

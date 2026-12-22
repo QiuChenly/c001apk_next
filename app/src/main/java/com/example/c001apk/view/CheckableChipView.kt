@@ -24,7 +24,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
 import android.text.Layout
@@ -38,6 +40,7 @@ import android.view.animation.AnimationUtils
 import android.widget.Checkable
 import android.widget.TextView
 import androidx.annotation.CallSuper
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.animation.doOnEnd
 import androidx.core.content.res.getColorOrThrow
 import androidx.core.content.res.getDimensionOrThrow
@@ -45,6 +48,7 @@ import androidx.core.content.res.getDimensionPixelSizeOrThrow
 import androidx.core.content.res.getDrawableOrThrow
 import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.drawable.DrawableCompat
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.example.c001apk.R
@@ -146,7 +150,8 @@ class CheckableChipView @JvmOverloads constructor(
     }
 
     init {
-        clipToOutline = true
+        // API19 移植：View.setClipToOutline 需 API21，4.4 上跳过（圆角裁剪失效但不崩）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) clipToOutline = true
         isClickable = true
 
         context.withStyledAttributes(
@@ -174,7 +179,13 @@ class CheckableChipView @JvmOverloads constructor(
                     TextView(context).textSize
                 )
 
-            clearDrawable = getDrawableOrThrow(R.styleable.CheckableChipView_ccv_clearIcon).apply {
+            // API19 移植：TypedArray.getDrawable 走平台 Resources.loadDrawable，4.4 不认识 <vector>；
+            // ccv_clearIcon 指向矢量图 ic_check，API<21 改用 AppCompatResources 按资源 id 加载
+            val clearIconRes = getResourceId(R.styleable.CheckableChipView_ccv_clearIcon, 0)
+            clearDrawable = (if (Build.VERSION.SDK_INT < 21 && clearIconRes != 0)
+                AppCompatResources.getDrawable(context, clearIconRes)
+            else
+                getDrawableOrThrow(R.styleable.CheckableChipView_ccv_clearIcon))!!.apply {
                 setBounds(
                     -intrinsicWidth / 2,
                     -intrinsicHeight / 2,
@@ -228,9 +239,12 @@ class CheckableChipView @JvmOverloads constructor(
         }
 
         setMeasuredDimension(width, height)
-        outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) {
-                outline.setRoundRect(0, 0, width, height, outlineCornerRadius ?: height / 2f)
+        // API19 移植：View.setOutlineProvider 需 API21，仅 API21+ 设置轮廓（供 clipToOutline/elevation 使用）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, width, height, outlineCornerRadius ?: height / 2f)
+                }
             }
         }
         touchFeedbackDrawable.setBounds(0, 0, width, height)
@@ -250,14 +264,10 @@ class CheckableChipView @JvmOverloads constructor(
 
         // Outline
         if (progress < 1f) {
+            // API19 移植：Canvas.drawRoundRect(float×7, Paint) 重载需 API21，4.4 上改用 RectF 重载
             canvas.drawRoundRect(
-                halfStroke,
-                halfStroke,
-                width - halfStroke,
-                height - halfStroke,
-                rounding,
-                rounding,
-                outlinePaint
+                RectF(halfStroke, halfStroke, width - halfStroke, height - halfStroke),
+                rounding, rounding, outlinePaint
             )
         }
 
@@ -288,14 +298,15 @@ class CheckableChipView @JvmOverloads constructor(
         val indicatorRounding = rounding / (height - outlineWidth) * (indicatorSizeHalf * 2f)
         indicatorPaint.color = checkedColor
 
+        // API19 移植：同样的 drawRoundRect 重载兼容处理，改用 RectF 重载
         canvas.drawRoundRect(
-            indicatorCenterX - indicatorSizeHalf,
-            indicatorCenterY - indicatorSizeHalf,
-            indicatorCenterX + indicatorSizeHalf,
-            indicatorCenterY + indicatorSizeHalf,
-            indicatorRounding,
-            indicatorRounding,
-            indicatorPaint
+            RectF(
+                indicatorCenterX - indicatorSizeHalf,
+                indicatorCenterY - indicatorSizeHalf,
+                indicatorCenterX + indicatorSizeHalf,
+                indicatorCenterY + indicatorSizeHalf
+            ),
+            indicatorRounding, indicatorRounding, indicatorPaint
         )
 
         // Text
@@ -410,9 +421,15 @@ class CheckableChipView @JvmOverloads constructor(
             } else {
                 Layout.Alignment.ALIGN_NORMAL
             }
-        textLayout = StaticLayout.Builder.obtain(text, 0, text.length, textPaint, textWidth)
-            .setAlignment(alignment)
-            .build()
+        // API19 移植：StaticLayout.Builder 需 API23，4.4 上回退到已废弃的 StaticLayout 构造器
+        textLayout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            StaticLayout.Builder.obtain(text, 0, text.length, textPaint, textWidth)
+                .setAlignment(alignment)
+                .build()
+        } else {
+            @Suppress("DEPRECATION")
+            StaticLayout(text, textPaint, textWidth, alignment, 1f, 0f, true)
+        }
     }
 
     override fun verifyDrawable(who: Drawable): Boolean {
@@ -429,9 +446,13 @@ class CheckableChipView @JvmOverloads constructor(
         touchFeedbackDrawable.jumpToCurrentState()
     }
 
+    // API19 移植：View.drawableHotspotChanged 与 Drawable.setHotspot 均为 API21，
+    // 4.4 上框架不会调用该回调，内部再按版本保护 super 调用，并改用 DrawableCompat.setHotspot
     override fun drawableHotspotChanged(x: Float, y: Float) {
-        super.drawableHotspotChanged(x, y)
-        touchFeedbackDrawable.setHotspot(x, y)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            super.drawableHotspotChanged(x, y)
+        }
+        DrawableCompat.setHotspot(touchFeedbackDrawable, x, y)
     }
 
     override fun onSaveInstanceState(): Parcelable {

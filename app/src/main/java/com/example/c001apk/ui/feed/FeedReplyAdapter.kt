@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -19,6 +20,7 @@ import com.example.c001apk.logic.model.Like
 import com.example.c001apk.logic.model.TotalReplyResponse
 import com.example.c001apk.util.SpannableStringBuilderUtil
 import com.example.c001apk.util.dp
+import com.example.c001apk.util.setCompatForeground
 import com.example.c001apk.view.LinkMovementClickMethod
 import com.google.android.material.color.MaterialColors
 
@@ -59,11 +61,18 @@ class FeedReplyAdapter(
         )
         binding.root.apply {
             if (layoutParams is StaggeredGridLayoutManager.LayoutParams) {
-                background = parent.context.getDrawable(R.drawable.text_card_bg)
-                foreground = parent.context.getDrawable(R.drawable.selector_bg_12_trans)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable；
+                // View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                background = ContextCompat.getDrawable(parent.context, R.drawable.text_card_bg)
+                setCompatForeground(
+                    ContextCompat.getDrawable(parent.context, R.drawable.selector_bg_12_trans)
+                )
                 setPadding(10.dp)
             } else {
-                foreground = parent.context.getDrawable(R.drawable.selector_bg_trans)
+                // API19 移植：View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                setCompatForeground(
+                    ContextCompat.getDrawable(parent.context, R.drawable.selector_bg_trans)
+                )
                 setPadding(15.dp, 12.dp, 15.dp, 12.dp)
             }
         }

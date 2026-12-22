@@ -13,7 +13,8 @@ group = "com.github.mikaelzero"
 setupLibraryModule {
     namespace = "net.mikaelzero.mojito"
     defaultConfig {
-        minSdk = 24
+        // API19 移植：minSdk 24 -> 19
+        minSdk = 19
         buildFeatures {
             viewBinding = true
         }
@@ -47,7 +48,8 @@ inline fun <reified T : BaseExtension> Project.setupBaseModule(crossinline block
     extensions.configure<BaseExtension>("android") {
         compileSdkVersion(35)
         defaultConfig {
-            minSdk = 24
+            // API19 移植：minSdk 24 -> 19
+            minSdk = 19
             targetSdk = 34
             testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }

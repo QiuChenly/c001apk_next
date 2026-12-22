@@ -18,7 +18,7 @@
     全部文案都由代码填：固定文案（「续航时长」「平均亮屏」「小时」）不放进 strings.xml，
     跟项目里 topContent 那套一致。无数据时数据行与刻度条整块隐藏，只留标题行。
 -->
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <data />
@@ -40,7 +40,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_batter"
+                app:srcCompat="@drawable/ic_batter"
                 android:tint="?attr/colorPrimary" />
 
             <TextView

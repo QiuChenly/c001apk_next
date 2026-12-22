@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.ImageView
+import androidx.core.content.ContextCompat
 import com.example.c001apk.R
 import com.example.c001apk.util.dp
 import com.example.c001apk.util.emoji.EmojiPackStore
@@ -40,10 +41,13 @@ class EmojiGridAdapter(
 
             imageView.setImageDrawable(
                 emoji?.let { EmojiPackStore.drawable(parent.context, it) }
-                    ?: parent.context.getDrawable(R.drawable.ic_backspace)
+                    // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                    ?: ContextCompat.getDrawable(parent.context, R.drawable.ic_backspace)
             )
             emoji?.let {
-                view.background = parent.context.getDrawable(R.drawable.selector_emoji)
+                // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable
+                view.background =
+                    ContextCompat.getDrawable(parent.context, R.drawable.selector_emoji)
                 if (SDK_INT >= 26)
                     view.tooltipText = it.substring(1, it.lastIndex)
             }

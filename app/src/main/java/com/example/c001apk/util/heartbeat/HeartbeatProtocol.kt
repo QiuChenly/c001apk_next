@@ -10,8 +10,8 @@ import com.google.gson.stream.JsonToken
 import java.io.IOException
 import java.io.StringReader
 import java.net.URI
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展 toHttpUrlOrNull，改用 HttpUrl.parse
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 interface HeartbeatTransport {
     suspend fun register(): Registration
@@ -127,14 +127,15 @@ object HeartbeatProtocol {
         if (!uri.isAbsolute || !uri.scheme.equals("https", ignoreCase = true) ||
             uri.rawAuthority.isNullOrEmpty() || uri.rawUserInfo != null || uri.rawFragment != null
         ) invalid("Invalid heartbeat endpoint")
-        val url = value.toHttpUrlOrNull() ?: invalid("Invalid heartbeat endpoint")
+        val url = HttpUrl.parse(value) ?: invalid("Invalid heartbeat endpoint")
         requireEndpoint(url)
         url
     }
 
     internal fun requireEndpoint(endpoint: HttpUrl) {
-        require(endpoint.isHttps && endpoint.host.isNotEmpty() && endpoint.username.isEmpty() &&
-            endpoint.password.isEmpty() && endpoint.fragment == null && endpoint.toUri().rawUserInfo == null
+        // API19 移植：okhttp 3.14.9 的 HttpUrl 是 Java getter，且无 toUri() Kotlin 扩展，改用 uri()
+        require(endpoint.isHttps && endpoint.host().isNotEmpty() && endpoint.username().isEmpty() &&
+            endpoint.password().isEmpty() && endpoint.fragment() == null && endpoint.uri().rawUserInfo == null
         ) { "Invalid heartbeat endpoint" }
     }
 

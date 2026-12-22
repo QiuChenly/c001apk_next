@@ -117,14 +117,14 @@
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
+                <!-- API19 移植：tooltipText 需 API26，已移除 -->
                 <ImageView
                     android:id="@+id/clearAll"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:background="?attr/actionBarItemBackground"
                     android:padding="8dp"
-                    android:src="@drawable/ic_delete"
-                    android:tooltipText="@string/clearAll" />
+                    app:srcCompat="@drawable/ic_delete" />
 
             </LinearLayout>
 
@@ -167,14 +167,14 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
+                    <!-- API19 移植：tooltipText 需 API26，已移除 -->
                     <ImageView
                         android:id="@+id/refreshHot"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="?attr/actionBarItemBackground"
                         android:padding="8dp"
-                        android:src="@drawable/ic_refresh"
-                        android:tooltipText="@string/refresh" />
+                        app:srcCompat="@drawable/ic_refresh" />
 
                 </LinearLayout>
 

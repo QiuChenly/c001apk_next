@@ -3,6 +3,7 @@ package com.example.c001apk.ui.home
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.c001apk.R
 import com.example.c001apk.logic.model.HomeMenu
@@ -23,8 +24,10 @@ class HomeMenuAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_home_menu, parent, false)
-        val checkedColor = parent.context.getColor(R.color.advanced_menu_item_text_checked)
-        val uncheckedColor = parent.context.getColor(R.color.advanced_menu_item_text_not_checked)
+        // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+        val checkedColor = ContextCompat.getColor(parent.context, R.color.advanced_menu_item_text_checked)
+        // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+        val uncheckedColor = ContextCompat.getColor(parent.context, R.color.advanced_menu_item_text_not_checked)
         val viewHolder = ViewHolder(view, checkedColor, uncheckedColor)
         viewHolder.itemView.setOnClickListener {
             menuList[viewHolder.bindingAdapterPosition].isEnable = viewHolder.menu.isChecked

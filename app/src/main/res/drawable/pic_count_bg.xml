@@ -1,6 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：原 drawable/ 版引用 ?attr/colorPrimaryContainer（4.4 不解析主题属性），
+     已移到 drawable-v21/；这里是 API19 静态色降级版（M3 浅色 primaryContainer） -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <solid android:color="?attr/colorPrimaryContainer" />
+    <solid android:color="#FFE9DDFF" />
     <corners android:radius="12dp" />
-
 </shape>

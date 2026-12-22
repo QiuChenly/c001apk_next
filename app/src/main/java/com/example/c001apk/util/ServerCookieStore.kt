@@ -159,7 +159,8 @@ object ServerCookieStore {
      */
     fun interceptor(): Interceptor = Interceptor { chain ->
         val req = chain.request()
-        val host = req.url.host
+        // API19 移植：okhttp 3.14.9 的 Request/HttpUrl 是 Java getter，改为函数调用
+        val host = req.url().host()
         val ours = isOurHost(host)
 
         // ① 请求前：把记住的 cookie 带上（只对自家域名 ✓）

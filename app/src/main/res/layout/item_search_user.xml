@@ -61,7 +61,7 @@
                 android:background="@drawable/bg_verify_badge"
                 android:contentDescription="@null"
                 android:padding="2dp"
-                android:src="@drawable/ic_verify_check"
+                app:srcCompat="@drawable/ic_verify_check"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="@id/avatar"
                 app:layout_constraintEnd_toEndOf="@id/avatar"

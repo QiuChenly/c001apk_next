@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：rikkax appcompat 1.6.1 只带 drawable-v21/ 版本，4.4 解析不到默认配置；
+     按官方 appcompat 1.6.1 的默认 drawable/abc_list_divider_material.xml 补回 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#1f000000" />
+    <size
+        android:height="1dp"
+        android:width="1dp" />
+</shape>

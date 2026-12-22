@@ -26,7 +26,7 @@
             android:background="?attr/actionBarItemBackground"
             android:contentDescription="@null"
             android:padding="12dp"
-            android:src="@drawable/ic_back" />
+            app:srcCompat="@drawable/ic_back" />
 
         <TextView
             android:id="@+id/title"
@@ -45,11 +45,13 @@
         android:overScrollMode="never"
         android:scrollbars="none">
 
+        <!-- API19 移植：paddingHorizontal 需 API26，改 paddingStart/End -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="24dp">
 
             <!-- 头像 -->

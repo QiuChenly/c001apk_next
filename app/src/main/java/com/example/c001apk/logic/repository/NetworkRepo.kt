@@ -13,9 +13,10 @@ import com.example.c001apk.util.NotificationV18Kit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展（toMediaTypeOrNull/toRequestBody），改用 Java API
+import okhttp3.MediaType
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -364,11 +365,11 @@ class NetworkRepo @Inject constructor(
      * 调用方要自己加前导斜杠），发纯文字时留空。
      */
     suspend fun sendMessage(uid: String, message: String, messagePic: String = "") = fire {
-        val text = "text/plain; charset=utf-8".toMediaTypeOrNull()
-        val empty = "".toRequestBody(text)
+        val text = MediaType.parse("text/plain; charset=utf-8")
+        val empty = RequestBody.create(text, "")
         Result.success(
             apiService.sendMessage(
-                uid, "1", message.toRequestBody(text), messagePic.toRequestBody(text), empty, empty
+                uid, "1", RequestBody.create(text, message), RequestBody.create(text, messagePic), empty, empty
             ).await()
         )
     }

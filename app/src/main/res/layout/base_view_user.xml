@@ -76,7 +76,7 @@
             android:background="@drawable/bg_verify_badge"
             android:contentDescription="@null"
             android:padding="3dp"
-            android:src="@drawable/ic_verify_check"
+            app:srcCompat="@drawable/ic_verify_check"
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="@id/avatar"
             app:layout_constraintEnd_toEndOf="@id/avatar"
@@ -113,7 +113,7 @@
             android:layout_marginEnd="16dp"
             android:background="@drawable/bg_user_mail"
             android:padding="7dp"
-            android:src="@drawable/ic_mail"
+            app:srcCompat="@drawable/ic_mail"
             app:layout_constraintBottom_toBottomOf="@id/avatar"
             app:layout_constraintEnd_toEndOf="parent"
             app:tint="@color/white"
@@ -189,7 +189,7 @@
                 android:background="@drawable/bg_verify_badge"
                 android:contentDescription="@null"
                 android:padding="2dp"
-                android:src="@drawable/ic_verify_check" />
+                app:srcCompat="@drawable/ic_verify_check" />
 
             <TextView
                 android:id="@+id/verifyTitleText"
@@ -416,7 +416,7 @@
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:rotation="-90"
-                android:src="@drawable/ic_arrow_down"
+                app:srcCompat="@drawable/ic_arrow_down"
                 app:tint="@color/white"
                 tools:ignore="ContentDescription" />
         </LinearLayout>

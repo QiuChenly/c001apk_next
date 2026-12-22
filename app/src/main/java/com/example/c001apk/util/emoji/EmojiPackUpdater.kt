@@ -124,7 +124,8 @@ internal object EmojiPackUpdater : Application.ActivityLifecycleCallbacks {
             .build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) return@withContext null
-            val body = response.body ?: return@withContext null
+            // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+            val body = response.body() ?: return@withContext null
             if (body.contentLength() > 64 * 1024) return@withContext null
             EmojiPackRelease.parse(body.string())
         }
@@ -171,7 +172,8 @@ internal object EmojiPackUpdater : Application.ActivityLifecycleCallbacks {
             val request = Request.Builder().url(release.url).build()
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return false
-                val body = response.body ?: return false
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+                val body = response.body() ?: return false
                 if (body.contentLength() > release.sizeBytes) return false
                 val digest = MessageDigest.getInstance("SHA-256")
                 var read = 0L
@@ -202,21 +204,37 @@ internal object EmojiPackUpdater : Application.ActivityLifecycleCallbacks {
     }
 
     private fun unmetered(): Boolean = runCatching {
-        val manager = app.getSystemService(ConnectivityManager::class.java) ?: return@runCatching false
+        // API19 移植：getSystemService(Class) 需 API23，改为按名称获取
+        val manager = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+            ?: return@runCatching false
+        // API19 移植：activeNetwork / getNetworkCapabilities / NET_CAPABILITY_NOT_METERED 需 API21/23，
+        // 4.4 上退化为「已连接即视为可用」
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.M) {
+            return@runCatching manager.activeNetworkInfo?.isConnected == true
+        }
         val network = manager.activeNetwork ?: return@runCatching false
         val capabilities = manager.getNetworkCapabilities(network) ?: return@runCatching false
         capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }.getOrDefault(false)
 
     private fun watchNetworks() {
-        val manager = app.getSystemService(ConnectivityManager::class.java) ?: return
+        // API19 移植：getSystemService(Class) 需 API23，改为按名称获取
+        val manager = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
+        // API19 移植：NetworkCallback 需 API21，4.4 上不注册网络变化监听（仅保留手动检查）
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.LOLLIPOP) return
         runCatching {
-            manager.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            val callback = object : ConnectivityManager.NetworkCallback() {
                 override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
                     if (!capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) return
                     scope.launch { onNetworkAvailable() }
                 }
-            })
+            }
+            // API19 移植：registerDefaultNetworkCallback 需 API24，API21-23 用 registerNetworkCallback(NetworkRequest)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+                manager.registerDefaultNetworkCallback(callback)
+            } else {
+                manager.registerNetworkCallback(android.net.NetworkRequest.Builder().build(), callback)
+            }
         }.onFailure { AppLog.w(LogModule.CARD, "EmojiPack", "network callback unavailable", it) }
     }
 

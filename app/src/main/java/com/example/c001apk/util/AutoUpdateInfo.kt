@@ -1,7 +1,7 @@
 package com.example.c001apk.util
 
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展 toHttpUrlOrNull，改用 HttpUrl.parse
 import okhttp3.HttpUrl
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONObject
 
 internal data class AutoUpdateInfo(
@@ -23,13 +23,14 @@ internal data class AutoUpdateInfo(
             val stable = response.getJSONObject("stable")
             val code = stable.integer("versionCode") ?: return null
             val name = (stable.opt("versionName") as? String)?.trim() ?: return null
-            val url = (stable.opt("downloadUrl") as? String)?.toHttpUrlOrNull()
+            val url = (stable.opt("downloadUrl") as? String)?.let { HttpUrl.parse(it) }
             val sha = (stable.opt("sha256") as? String)?.lowercase() ?: return null
             val bytes = stable.integer("sizeBytes") ?: return null
             val changelog = stable.opt("changelog") as? String ?: return null
+            // API19 移植：okhttp 3.14.9 的 HttpUrl 是 Java getter，不能按 4.x Kotlin 属性访问
             if (code <= 0 || name.isBlank() || url == null || !url.isHttps ||
-                url.username.isNotEmpty() || url.password.isNotEmpty() ||
-                url.fragment != null || !digest.matches(sha) || bytes !in 1L..MAX_APK_BYTES
+                url.username().isNotEmpty() || url.password().isNotEmpty() ||
+                url.fragment() != null || !digest.matches(sha) || bytes !in 1L..MAX_APK_BYTES
             ) return null
             AutoUpdateInfo(
                 UpdateChecker.UpdateInfo(name, code, changelog, emptyList()),

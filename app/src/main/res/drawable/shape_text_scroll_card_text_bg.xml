@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- API19 移植：原 drawable/ 版引用 ?android:windowBackground（4.4 不解析主题属性），
+     已移到 drawable-v21/；这里是 API19 静态色降级版 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="?android:windowBackground" />
+    <solid android:color="#FFFFFBFF" />
     <corners
         android:bottomLeftRadius="12dp"
         android:bottomRightRadius="12dp" />

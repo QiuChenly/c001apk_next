@@ -3,6 +3,7 @@ package com.example.c001apk.util
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -157,11 +158,17 @@ class MdTableSpan(
                 val s = rows[ri].getOrNull(ci) ?: ""
                 val p = if (ri == 0) headerPaint else cellPaint
                 val w = (widths[ci] - padPx * 2).coerceAtLeast(1)
-                StaticLayout.Builder
-                    .obtain(s, 0, s.length, p, w)
-                    .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                    .setIncludePad(false)
-                    .build()
+                // API19 移植：StaticLayout.Builder 需 API23，4.4 上回退到已废弃的 StaticLayout 构造器
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    StaticLayout.Builder
+                        .obtain(s, 0, s.length, p, w)
+                        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                        .setIncludePad(false)
+                        .build()
+                } else {
+                    @Suppress("DEPRECATION")
+                    StaticLayout(s, p, w, Layout.Alignment.ALIGN_NORMAL, 1f, 0f, false)
+                }
             }
         }
         rowHeights = IntArray(rows.size) { ri ->

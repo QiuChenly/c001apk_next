@@ -3,6 +3,7 @@ package com.example.c001apk.ui.follow
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
@@ -70,7 +71,8 @@ internal object FollowButton {
     private fun label(view: TextView, followed: Boolean, followedText: String, tintText: Boolean) {
         view.text = if (followed) followedText else "关注"
         if (tintText) {
-            view.setTextColor(if (followed) view.context.getColor(android.R.color.darker_gray)
+            // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+            view.setTextColor(if (followed) ContextCompat.getColor(view.context, android.R.color.darker_gray)
             else MaterialColors.getColor(view.context, androidx.appcompat.R.attr.colorPrimary, view.currentTextColor))
         }
         view.isVisible = true

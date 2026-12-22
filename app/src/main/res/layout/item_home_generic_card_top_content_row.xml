@@ -17,7 +17,7 @@
     一样，长标题走省略号而不是溢出被裁掉。颜色对应关系（官方字段见 _rev 记录）：
     colorAccent → 本项目的 ?attr/colorPrimary，textColorPrimary → ?attr/colorOnSurface。
 -->
-<layout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <data />
@@ -69,7 +69,7 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_chevron_right_grey600_18dp" />
+            app:srcCompat="@drawable/ic_chevron_right_grey600_18dp" />
 
     </LinearLayout>
 

@@ -207,7 +207,8 @@ internal object SelfUpdates : Application.ActivityLifecycleCallbacks {
             val request = UpdateChecker.metadataRequest(AutoUpdateInfo.ENDPOINT)
                 .header("Accept", "application/json").build()
             client.newCall(request).execute().use { response ->
-                val body = response.body ?: return@use null
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+                val body = response.body() ?: return@use null
                 // Bound even a chunked metadata response; its changelog is plain text.
                 if (!response.isSuccessful || body.source().request(256L * 1024 + 1)) return@use null
                 AutoUpdateInfo.parse(body.string())

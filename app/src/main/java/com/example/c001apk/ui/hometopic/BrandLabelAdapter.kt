@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.c001apk.R
 import com.google.android.material.color.MaterialColors
@@ -58,8 +59,9 @@ class BrandLabelAdapter(
                 0
             )
             holder.title.setTextColor(color)
+            // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
             holder.title.setBackgroundColor(
-                holder.itemView.context.getColor(R.color.home_card_background_color)
+                ContextCompat.getColor(holder.itemView.context, R.color.home_card_background_color)
             )
             holder.indicator.setBackgroundColor(color)
         } else {

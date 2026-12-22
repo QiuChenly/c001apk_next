@@ -39,7 +39,8 @@ object GitHubProfile {
                 .build()
             client.newCall(request).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
-                JSONObject(resp.body?.string().orEmpty()).optString("bio").trim()
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为函数调用
+                JSONObject(resp.body()?.string().orEmpty()).optString("bio").trim()
             }
         }.getOrNull() ?: return@withContext null
         cache[user] = bio

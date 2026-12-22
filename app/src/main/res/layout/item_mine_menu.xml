@@ -63,7 +63,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_archive"
+                        app:srcCompat="@drawable/ic_archive"
                         app:tint="#4caf50"
                         tools:ignore="ContentDescription" />
 
@@ -94,7 +94,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_recycle"
+                        app:srcCompat="@drawable/ic_recycle"
                         app:tint="#00b8cf"
                         tools:ignore="ContentDescription" />
 
@@ -125,7 +125,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_star"
+                        app:srcCompat="@drawable/ic_star"
                         app:tint="#2196f3"
                         tools:ignore="ContentDescription" />
 
@@ -164,7 +164,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_fav"
+                        app:srcCompat="@drawable/ic_fav"
                         app:tint="#ee61d6"
                         tools:ignore="ContentDescription" />
 
@@ -195,7 +195,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_chat"
+                        app:srcCompat="@drawable/ic_chat"
                         app:tint="#ff9800"
                         tools:ignore="ContentDescription" />
 
@@ -226,7 +226,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_freq"
+                        app:srcCompat="@drawable/ic_freq"
                         app:tint="#a56bff"
                         tools:ignore="ContentDescription" />
 
@@ -265,7 +265,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_history"
+                        app:srcCompat="@drawable/ic_history"
                         app:tint="#00b8cf"
                         tools:ignore="ContentDescription" />
 
@@ -296,7 +296,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_device"
+                        app:srcCompat="@drawable/ic_device"
                         app:tint="#2196f3"
                         tools:ignore="ContentDescription" />
 
@@ -329,7 +329,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_block"
+                        app:srcCompat="@drawable/ic_block"
                         tools:ignore="ContentDescription" />
 
                     <TextView

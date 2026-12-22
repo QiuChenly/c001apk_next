@@ -70,6 +70,6 @@
         android:layout_height="24dp"
         android:layout_marginStart="8dp"
         android:contentDescription="@null"
-        android:src="@drawable/ic_more" />
+        app:srcCompat="@drawable/ic_more" />
 
 </LinearLayout>

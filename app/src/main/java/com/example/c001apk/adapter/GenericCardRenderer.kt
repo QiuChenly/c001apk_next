@@ -3,6 +3,7 @@ package com.example.c001apk.adapter
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -297,7 +298,8 @@ object GenericCardRenderer {
             }
         }
         iv.background = GradientDrawable().apply { cornerRadius = 4.dp.toFloat() }
-        iv.clipToOutline = true
+        // API19 移植：View.setClipToOutline 需 API21，4.4 上跳过（图片圆角裁剪失效但不崩）
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) iv.clipToOutline = true
 
         val url: String? = entity.url
         if (!url.isNullOrEmpty()) {

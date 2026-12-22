@@ -198,12 +198,24 @@ object SslVerify {
     /** 调试模式：跳过全部校验（证书链 + 域名） */
     fun applyDebug(builder: OkHttpClient.Builder): OkHttpClient.Builder {
         AppLog.w(LogModule.NET, "SslVerify", "网络传输调试模式：OkHttp 跳过全部 SSL 校验")
-        val sslContext = SSLContext.getInstance("TLS").apply {
+        // API19 移植：用 TLSv1.2 上下文并包装工厂，4.4 默认只启用 TLSv1.0
+        val sslContext = Tls12SocketFactory.tls12Context().apply {
             init(null, arrayOf<TrustManager>(trustingTrustManager), SecureRandom())
         }
         return builder
-            .sslSocketFactory(sslContext.socketFactory, trustingTrustManager)
+            .sslSocketFactory(Tls12SocketFactory.wrap(sslContext.socketFactory), trustingTrustManager)
             .hostnameVerifier(trustingHostnameVerifier)
+            .let { applyApi19ConnectionSpecs(it) }
+    }
+
+    /**
+     * 功能说明：API<21 时为 OkHttpClient.Builder 设置 API19 专用 ConnectionSpec。
+     * 4.4 无 GCM 套件，OkHttp 默认 MODERN_TLS 与 ECDSA 证书服务端无共同套件，需要
+     * 追加 ECDSA CBC 套件；API21+ 原样返回，保持默认策略。
+     */
+    private fun applyApi19ConnectionSpecs(builder: OkHttpClient.Builder): OkHttpClient.Builder {
+        val specs = Tls12SocketFactory.api19ConnectionSpecs() ?: return builder
+        return builder.connectionSpecs(specs)
     }
 
     /**
@@ -216,10 +228,11 @@ object SslVerify {
     fun applyDebugGlobally() {
         if (!PrefManager.isSslDebug) return
         runCatching {
-            val sslContext = SSLContext.getInstance("TLS").apply {
+            // API19 移植：用 TLSv1.2 上下文并包装工厂，4.4 默认只启用 TLSv1.0
+            val sslContext = Tls12SocketFactory.tls12Context().apply {
                 init(null, arrayOf<TrustManager>(trustingTrustManager), SecureRandom())
             }
-            HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.socketFactory)
+            HttpsURLConnection.setDefaultSSLSocketFactory(Tls12SocketFactory.wrap(sslContext.socketFactory))
             HttpsURLConnection.setDefaultHostnameVerifier(trustingHostnameVerifier)
             AppLog.w(LogModule.NET, "SslVerify", "网络传输调试模式：HttpsURLConnection 默认栈跳过全部 SSL 校验")
         }.onFailure { AppLog.w(LogModule.NET, "SslVerify", "放开 HttpsURLConnection 默认校验失败", it) }
@@ -256,9 +269,12 @@ object SslVerify {
 
     /** Account credentials must not use the optional transport-debug bypass. */
     internal fun applyStrict(builder: OkHttpClient.Builder): OkHttpClient.Builder {
-        val sslContext = SSLContext.getInstance("TLS").apply {
+        // API19 移植：用 TLSv1.2 上下文并包装工厂，4.4 默认只启用 TLSv1.0，现代服务端会握手失败
+        val sslContext = Tls12SocketFactory.tls12Context().apply {
             init(null, arrayOf<TrustManager>(verifyingTrustManager), SecureRandom())
         }
-        return builder.sslSocketFactory(sslContext.socketFactory, verifyingTrustManager)
+        return builder
+            .sslSocketFactory(Tls12SocketFactory.wrap(sslContext.socketFactory), verifyingTrustManager)
+            .let { applyApi19ConnectionSpecs(it) }
     }
 }

@@ -58,7 +58,10 @@ class HeartbeatBroadcastActivity : Activity() {
             text = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() } ?: "广播"
             textSize = 22f
             setPadding(0, 0, 0, dp(20))
-            setTextAppearance(android.R.style.TextAppearance_Material_Headline)
+            // API19 移植：TextView.setTextAppearance(int) 是 API23+，改用 TextViewCompat 兼容
+            androidx.core.widget.TextViewCompat.setTextAppearance(
+                this, android.R.style.TextAppearance_Material_Headline
+            )
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         })
         content.addView(TextView(this).apply {

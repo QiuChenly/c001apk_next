@@ -21,9 +21,10 @@ import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+// API19 移植：okhttp 3.14.9 无 Kotlin 扩展（toMediaTypeOrNull/toRequestBody），改用 Java API
+import okhttp3.MediaType
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody
 import java.security.MessageDigest
 import javax.inject.Inject
 
@@ -156,7 +157,7 @@ class EditProfileViewModel @Inject constructor(
             }
             val md5 = MessageDigest.getInstance("MD5").digest(bytes).toHex()
             val part = MultipartBody.Part.createFormData(
-                "imgFile", md5, bytes.toRequestBody("image/jpeg".toMediaTypeOrNull())
+                "imgFile", md5, RequestBody.create(MediaType.parse("image/jpeg"), bytes)
             )
             if (!account.isCurrent()) return@launch
             networkRepo.changeAvatar(part)

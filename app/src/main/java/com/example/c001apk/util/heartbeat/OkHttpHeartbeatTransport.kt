@@ -59,7 +59,8 @@ class OkHttpHeartbeatTransport(
             val request = chain.request()
             val token = request.header("requestid") ?: throw IOException("Missing heartbeat token")
             val headers = Headers.Builder()
-                .add("Host", request.header("Host") ?: request.url.host)
+                // API19 移植：okhttp 3.14.9 的 Request/HttpUrl 是 Java getter，改为 url().host()
+                .add("Host", request.header("Host") ?: request.url().host())
                 .add("requestid", token)
                 .build()
             chain.proceed(request.newBuilder().headers(headers).build())
@@ -77,7 +78,8 @@ class OkHttpHeartbeatTransport(
             throw HeartbeatProtocolException("Missing registration network classification")
         }
         return exchange(registrationClient, request) { response, body ->
-            if (!response.isSuccessful) throw IOException("Registration HTTP ${response.code}")
+            // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 code()
+            if (!response.isSuccessful) throw IOException("Registration HTTP ${response.code()}")
             HeartbeatProtocol.parseRegistration(body)
         }
     }
@@ -87,11 +89,12 @@ class OkHttpHeartbeatTransport(
         HeartbeatProtocol.requireRequestId(requestId)
         val request = Request.Builder().url(endpoint).get().header("requestid", requestId).build()
         return exchange(tokenClient, request) { response, body ->
-            if (!response.isSuccessful && response.code != 409) {
-                throw IOException("Heartbeat HTTP ${response.code}")
+            // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 code()
+            if (!response.isSuccessful && response.code() != 409) {
+                throw IOException("Heartbeat HTTP ${response.code()}")
             }
             val reply = HeartbeatProtocol.parseHeartbeat(body)
-            if (response.code == 409 && reply.code != 409) {
+            if (response.code() == 409 && reply.code != 409) {
                 throw HeartbeatProtocolException("Invalid registration challenge")
             }
             reply
@@ -118,16 +121,19 @@ class OkHttpHeartbeatTransport(
                 }
                 try {
                     val result = response.use {
-                        val body = it.body ?: throw HeartbeatProtocolException("Missing heartbeat body")
+                        // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为 body()
+                        val body = it.body() ?: throw HeartbeatProtocolException("Missing heartbeat body")
                         if (body.contentLength() > HeartbeatProtocol.MAX_BODY_BYTES) {
                             throw HeartbeatProtocolException("Heartbeat response too large")
                         }
                         val source = body.source()
                         source.request(HeartbeatProtocol.MAX_BODY_BYTES.toLong() + 1)
-                        if (source.buffer.size > HeartbeatProtocol.MAX_BODY_BYTES) {
+                        // API19 移植：okio 1.17 的 BufferedSource 是 Java 接口，buffer() 为方法而非 Kotlin 属性
+                        val buffer = source.buffer()
+                        if (buffer.size > HeartbeatProtocol.MAX_BODY_BYTES) {
                             throw HeartbeatProtocolException("Heartbeat response too large")
                         }
-                        parse(it, source.buffer.readUtf8())
+                        parse(it, buffer.readUtf8())
                     }
                     continuation.resume(result)
                 } catch (e: Exception) {

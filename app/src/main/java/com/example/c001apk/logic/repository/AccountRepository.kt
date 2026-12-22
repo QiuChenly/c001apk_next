@@ -62,9 +62,10 @@ internal class AccountRepository(private val api: AccountApi = AccountApi.instan
             synchronized(PrefManager) {
                 if (!identity.currentLoginContext()) return@request Result.STALE
                 if (response.isSuccessful) {
-                    Cookie.parseAll(response.raw().request.url, response.headers())
-                        .firstOrNull { it.name == "SESSID" && it.value.isNotEmpty() }
-                        ?.let { CookieUtil.SESSID = "${it.name}=${it.value}" }
+                    // API19 移植：okhttp 3.14.9 的 Response/Request/Cookie 是 Java getter，改为函数调用
+                    Cookie.parseAll(response.raw().request().url(), response.headers())
+                        .firstOrNull { it.name() == "SESSID" && it.value().isNotEmpty() }
+                        ?.let { CookieUtil.SESSID = "${it.name()}=${it.value()}" }
                 }
             }
             return@request Result.UNAVAILABLE

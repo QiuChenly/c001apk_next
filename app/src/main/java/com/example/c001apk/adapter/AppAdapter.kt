@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.ContextCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.databinding.ViewDataBinding
@@ -511,8 +512,9 @@ class AppAdapter(
                     )
                 )
             } else {
+                // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
                 binding.parent.setCardBackgroundColor(
-                    itemView.context.getColor(R.color.home_card_background_color)
+                    ContextCompat.getColor(itemView.context, R.color.home_card_background_color)
                 )
             }
             binding.commentNum.text =

@@ -92,7 +92,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center|end"
         android:layout_margin="25dp"
-        android:src="@drawable/ic_check"
+        app:srcCompat="@drawable/ic_check"
         android:visibility="gone" />
 
     <include

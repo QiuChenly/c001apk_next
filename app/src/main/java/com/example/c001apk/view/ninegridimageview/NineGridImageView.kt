@@ -33,6 +33,7 @@ import androidx.core.content.ContextCompat
 import com.example.c001apk.R
 import com.example.c001apk.util.ImageUtil
 import com.example.c001apk.util.dp
+import com.example.c001apk.util.setCompatForeground
 import com.example.c001apk.view.BadgedImageView
 import com.google.android.material.shape.RoundedCornerTreatment
 import com.google.android.material.shape.ShapeAppearanceModel
@@ -215,8 +216,11 @@ class NineGridImageView @JvmOverloads constructor(
                     strokeWidth = 1.dp.toFloat()
                     strokeColor = ContextCompat.getColorStateList(context, R.color.image_stroke)
                     setPadding(1.dp, 1.dp, 1.dp, 1.dp)
-                    setBackgroundColor(context.getColor(R.color.cover))
-                    foreground = context.getDrawable(R.drawable.selector_bg_12_trans)
+                    // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+                    setBackgroundColor(ContextCompat.getColor(context, R.color.cover))
+                    // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable；
+                    // View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                    setCompatForeground(ContextCompat.getDrawable(context, R.drawable.selector_bg_12_trans))
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     val replace = it.replace(".s.jpg", "")
                     val imageLp = ImageUtil.getImageLp(replace)

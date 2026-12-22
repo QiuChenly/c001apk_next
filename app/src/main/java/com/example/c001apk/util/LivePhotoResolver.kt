@@ -48,11 +48,12 @@ object LivePhotoResolver {
             client.newCall(req).execute().use { response ->
                 val location = response.header("Location")
                 val uri = location?.let { URI(it) }
-                val valid = response.code in 300..399 &&
+                // API19 移植：okhttp 3.14.9 的 Response 是 Java getter，改为函数调用
+                val valid = response.code() in 300..399 &&
                     uri?.scheme in listOf("http", "https") &&
                     uri?.host?.lowercase() == "image.coolapk.com"
                 AppLog.i(LogModule.CARD, "LivePhoto",
-                    "RESOLVE code=${response.code} signedUrl=$valid")
+                    "RESOLVE code=${response.code()} signedUrl=$valid")
                 if (valid && location != null) {
                     val expiry = uri?.rawQuery?.split('&')
                         ?.firstOrNull { it.startsWith("t=") }

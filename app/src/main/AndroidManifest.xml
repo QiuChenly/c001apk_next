@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- API19 移植：rikka 系列 AAR 声明 minSdk 21/23（其内部对 API21+ 调用有 Build.VERSION 判断），
+         在 Android 4.4 上通过 overrideLibrary 放行（见 rikka.material 反编译验证） -->
+    <uses-sdk tools:overrideLibrary="rikka.material,rikka.material.preference,rikka.core,rikka.core.ktx,rikka.insets,rikka.layoutinflater,rikka.preference,rikka.widget.switchbar,rikka.preference.simplemenu,androidx.appcompat" />
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission

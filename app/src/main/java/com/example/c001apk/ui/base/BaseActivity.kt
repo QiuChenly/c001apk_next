@@ -3,6 +3,7 @@ package com.example.c001apk.ui.base
 import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.viewbinding.ViewBinding
@@ -70,13 +71,27 @@ abstract class BaseActivity<VB : ViewBinding> : MaterialActivity() {
         super.attachBaseContext(newBase.createConfigurationContext(configuration))
     }
 
+    /**
+     * 功能说明：安装自定义 LayoutInflater 工厂。
+     * API19 移植：rikka 的 LayoutInflaterFactory 注册的 WindowInsetsHelper 会在每个 View 创建时
+     * 调用 TypedArray.getType（API21 才有），4.4 上必抛 NoSuchMethodError；4.4 下跳过安装，
+     * 交给 AppCompatDelegate 使用自带 Factory（仅失去 rikka 的伪字重/标题对齐等视觉增强）。
+     */
+    override fun onInstallViewFactory(layoutInflater: LayoutInflater) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) return
+        super.onInstallViewFactory(layoutInflater)
+    }
+
     override fun computeUserThemeKey() =
         ThemeUtils.colorTheme + ThemeUtils.getNightThemeStyleRes(this)
 
     override fun onApplyTranslucentSystemBars() {
         super.onApplyTranslucentSystemBars()
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        // API19 移植：Window.setStatusBarColor / setNavigationBarColor 需 API21，4.4 上直接跳过
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+        }
     }
 
     override fun onApplyUserThemeResource(theme: Resources.Theme, isDecorView: Boolean) {

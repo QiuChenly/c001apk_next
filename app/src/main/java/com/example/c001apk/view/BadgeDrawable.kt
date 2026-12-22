@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
@@ -62,8 +63,10 @@ class BadgeDrawable(context: Context, private val text: String) : Drawable() {
                     0
                 )
             )
+            // API19 移植：Canvas.drawRoundRect(float×7, Paint) 重载需 API21（4.4 上 NoSuchMethodError），
+            // 改用 API1 就有的 RectF 重载
             canvas.drawRoundRect(
-                0f, 0f, width.toFloat(), height.toFloat(),
+                RectF(0f, 0f, width.toFloat(), height.toFloat()),
                 cornerRadius, cornerRadius, backgroundPaint
             )
             val fix = if (text == "GIF") 1 else 2

@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.core.view.setPadding
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -18,6 +19,7 @@ import com.example.c001apk.logic.model.Like
 import com.example.c001apk.logic.model.TotalReplyResponse
 import com.example.c001apk.util.PrefManager
 import com.example.c001apk.util.dp
+import com.example.c001apk.util.setCompatForeground
 
 
 class Reply2ReplyTotalAdapter(
@@ -101,17 +103,28 @@ class Reply2ReplyTotalAdapter(
                 if (position == 0) {
                     setBackgroundColor(Color.TRANSPARENT)
                 } else {
-                    background = parent.context.getDrawable(R.drawable.text_card_bg)
-                    foreground = parent.context.getDrawable(R.drawable.selector_bg_12_trans)
+                    // API19 移植：Context.getDrawable 需 API21，改 ContextCompat.getDrawable；
+                    // View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                    background =
+                        ContextCompat.getDrawable(parent.context, R.drawable.text_card_bg)
+                    setCompatForeground(
+                        ContextCompat.getDrawable(parent.context, R.drawable.selector_bg_12_trans)
+                    )
                     setPadding(10.dp)
                 }
             } else {
                 if (position == 0) {
                     setBackgroundColor(Color.TRANSPARENT)
                 } else {
-                    setBackgroundColor(parent.context.getColor(R.color.home_card_background_color))
+                    // API19 移植：Context.getColor 需 API23，改 ContextCompat.getColor
+                    setBackgroundColor(
+                        ContextCompat.getColor(parent.context, R.color.home_card_background_color)
+                    )
                 }
-                foreground = parent.context.getDrawable(R.drawable.selector_bg_trans)
+                // API19 移植：View.setForeground 需 API23，改 setCompatForeground 在 4.4 上安全忽略
+                setCompatForeground(
+                    ContextCompat.getDrawable(parent.context, R.drawable.selector_bg_trans)
+                )
                 setPadding(15.dp, 12.dp, 15.dp, 12.dp)
             }
         }
