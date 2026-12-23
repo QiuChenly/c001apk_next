@@ -128,9 +128,10 @@ class OkHttpHeartbeatTransport(
                         }
                         val source = body.source()
                         source.request(HeartbeatProtocol.MAX_BODY_BYTES.toLong() + 1)
-                        // API19 移植：okio 1.17 的 BufferedSource 是 Java 接口，buffer() 为方法而非 Kotlin 属性
+                        // API19 移植：okio 1.17 的 BufferedSource 是 Java 接口，buffer() 为方法而非 Kotlin 属性；
+                        // okio 1.15 的 Buffer.size 是 Java 包级字段，Kotlin 看不到，改用 Buffer.size() 方法
                         val buffer = source.buffer()
-                        if (buffer.size > HeartbeatProtocol.MAX_BODY_BYTES) {
+                        if (buffer.size() > HeartbeatProtocol.MAX_BODY_BYTES) {
                             throw HeartbeatProtocolException("Heartbeat response too large")
                         }
                         parse(it, buffer.readUtf8())
